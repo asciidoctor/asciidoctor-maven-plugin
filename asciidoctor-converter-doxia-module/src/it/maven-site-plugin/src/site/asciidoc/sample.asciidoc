@@ -23,3 +23,11 @@ NOTE: This is test, only a test.
 * Item 1
 * Item 2
 * Item 3
+
+== Thematic break
+
+Text before the break.
+
+---
+
+Text after the break.

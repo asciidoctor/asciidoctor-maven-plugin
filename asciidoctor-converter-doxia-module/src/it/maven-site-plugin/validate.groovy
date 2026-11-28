@@ -109,6 +109,12 @@ for (String expectedFile : expectedFiles) {
 
         if (!breadcrumbFound)
             throw new RuntimeException("No breadcrumb found: expected title: $docTitle")
+    } else if (expectedFile == "sample.html") {
+        // == Assert thematic break ==
+        final Pattern thematicBreakPattern = Pattern.compile("<p>Text before the break\\.</p>\\s*<hr/>\\s*<p>Text after the break\\.</p>")
+        if (!thematicBreakPattern.matcher(file.text).find()) {
+            throw new Exception("Thematic break not found")
+        }
     }
 }
 
