@@ -210,18 +210,67 @@ NOTE: Unlike in Asciidoctor lists, descriptions are not surrounded by `<p>` and 
 [#tables]
 === Tables
 
-To change the style of a table, add one or more roles.
+By default, tables have borders and lines.
+But you can change the borders, and you can add styles with roles.
+But there are limitations, from differences in the options provided how Doxia and Asciidoctor.
+
+==== Borders
+
+The module supports two border styles, which you select with the https://docs.asciidoctor.org/asciidoc/latest/tables/borders/[`frame` and `grid`] attributes:
+
+[cols="1,2"]
+|===
+|Border style |Attributes
+
+|All borders
+|This is the default.
+
+|No outer or vertical borders
+|Aligned with Asciidoctor, set both `frame=none` and `grid=rows`.
+|===
+
+All other values of `frame` and `grid` give you all borders.
+
+To change one table, set the attributes on the table:
+
+[source,asciidoc]
+----
+[frame=none,grid=rows]
+|===
+|Name |Language
+
+|JRuby |Java
+|===
+----
+
+To change all the tables in a document, use Asciidoctor's `table-frame` and `table-grid` attributes in the document header:
+
+[source,asciidoc]
+----
+= Document Title
+:table-frame: none
+:table-grid: rows
+----
+
+The attributes on a table can still overrider them.
+
+==== Roles
+
+To add non-Asciidoctor styles to a table, set one or more roles:
+
+[source,asciidoc]
+----
+[.table-hover.table-condensed]
+|===
+|Name |Language
+
+|JRuby |Java
+|===
+----
 
 With Fluido Skin, you can use these roles:
 
 `table-hover`:: highlights the row below the mouse pointer.
 `table-condensed`:: makes the space in the cells smaller.
 
-You can use the two roles together, for example `[.table-hover.table-condensed]`.
 Other skins can ignore these roles.
-
-You can also use your own roles.
-To define their style, add CSS to your site with a selector such as `.my-role table`, for a role with the name `my-role`.
-
-NOTE: The module does not support the AsciiDoc https://docs.asciidoctor.org/asciidoc/latest/tables/borders/[`frame` and `grid`] attributes.
-You cannot use roles to remove borders or stripes.

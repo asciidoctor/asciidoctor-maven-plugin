@@ -108,6 +108,8 @@ class NodeSinkerTest {
     @Test
     void should_process_table_node() {
         StructuralNode mockNode = mockNode("table", TableImpl.class);
+        Document mockDocument = mockNode("document", DocumentImpl.class);
+        Mockito.when(mockNode.getDocument()).thenReturn(mockDocument);
         Cell mockCell = Mockito.mock(Cell.class);
         Mockito.when(mockCell.getText()).thenReturn("Cell text");
         Row mockRow = Mockito.mock(Row.class);

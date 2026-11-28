@@ -40,6 +40,10 @@ new HtmlAsserter(htmlContent).with { asserter ->
     asserter.contains("<th>Language</th>")
     asserter.contains("CRuby")
 
+    // Table 3: with 'frame=none' and 'grid=rows', without borders
+    asserter.contains('<table class="table table-striped"')
+    asserter.contains("MacRuby")
+
     asserter.containsSectionTitle("Literal", 3)
     asserter.containsLiteral("This is a literal.")
 

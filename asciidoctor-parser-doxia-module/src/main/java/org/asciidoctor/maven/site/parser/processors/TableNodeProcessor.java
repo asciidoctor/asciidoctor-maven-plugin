@@ -50,7 +50,7 @@ public class TableNodeProcessor extends AbstractSinkNodeProcessor implements Nod
         }
 
         sink.table(SinkAttributes.of(STYLE, Styles.TABLE));
-        sink.tableRows(new int[]{JUSTIFY_LEFT}, true);
+        sink.tableRows(new int[]{JUSTIFY_LEFT}, hasGrid(node));
         final List<Row> header = tableNode.getHeader();
         final List<Row> rows = tableNode.getBody();
 
@@ -89,6 +89,19 @@ public class TableNodeProcessor extends AbstractSinkNodeProcessor implements Nod
         if (!roles.isEmpty()) {
             sink.division_();
         }
+    }
+
+    // Doxia can only enable or disable all borders.
+    private boolean hasGrid(StructuralNode node) {
+        final boolean onlyRowLines = "none".equals(getTableAttribute(node, "frame"))
+            && "rows".equals(getTableAttribute(node, "grid"));
+        return !onlyRowLines;
+    }
+
+    // The table attribute has priority over the 'table-' document attribute
+    private Object getTableAttribute(StructuralNode node, String name) {
+        final Object value = node.getAttribute(name);
+        return value != null ? value : node.getDocument().getAttribute("table-" + name);
     }
 
     private void processCaption(StructuralNode node, Sink sink) {

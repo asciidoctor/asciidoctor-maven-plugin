@@ -39,6 +39,13 @@ image::images/asciidoctor-logo.png[Asciidoctor is awesome]
 |CRuby |C
 |===
 
+[frame=none,grid=rows]
+|===
+|Name |Language
+
+|MacRuby |Objective-C
+|===
+
 === Literal
 
  This is a literal.

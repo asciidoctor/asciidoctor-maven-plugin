@@ -14,6 +14,8 @@ import org.asciidoctor.maven.site.parser.NodeProcessor;
 import org.asciidoctor.maven.site.parser.processors.test.NodeProcessorTest;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static java.util.Collections.emptyList;
 import static org.asciidoctor.maven.site.parser.processors.TableNodeProcessorTest.DocumentBuilder.CaptionOptions.*;
@@ -179,6 +181,57 @@ class TableNodeProcessorTest {
                 .startsWith("<div class=\"table-hover\"><table class=\"bodyTable bodyTableBorder\"")
                 .contains(">Table 1. Title</caption>")
                 .endsWith("</table></div>");
+        }
+    }
+
+    @Nested
+    class WhenTableHasFrameAndGrid {
+
+        private static final String BORDERED = "<table class=\"bodyTable bodyTableBorder\" ";
+        private static final String NOT_BORDERED = "<table class=\"bodyTable\" ";
+
+        @Test
+        void should_remove_borders_when_frame_is_none_and_grid_is_rows() {
+            String content = "[frame=none,grid=rows]\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html).startsWith(NOT_BORDERED);
+        }
+
+        @Test
+        void should_remove_borders_when_set_with_document_attributes() {
+            String content = ":table-frame: none\n:table-grid: rows\n\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html).startsWith(NOT_BORDERED);
+        }
+
+        @Test
+        void should_give_priority_to_table_attributes_over_document_attributes() {
+            String content = ":table-frame: none\n:table-grid: rows\n\n[frame=all]\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html).startsWith(BORDERED);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+            "frame=all,grid=all",
+            "frame=none",
+            "grid=rows",
+            "frame=none,grid=none",
+            "frame=none,grid=cols",
+            "frame=ends,grid=rows"
+        })
+        void should_keep_borders_for_other_values(String attributes) {
+            String content = "[" + attributes + "]\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html).startsWith(BORDERED);
         }
     }
 
