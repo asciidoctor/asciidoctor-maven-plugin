@@ -16,9 +16,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 Improvements (Site Modules)::
 
   * Add support for thematic breaks (`<hr>`) in asciidoctor-parser-doxia-module (#946)
-  * Add borders to tables by default in asciidoctor-parser-doxia-module (#947)
-  * Add table roles as CSS classes in asciidoctor-parser-doxia-module (#947)
-  * Remove table borders with `frame=none` and `grid=rows` in asciidoctor-parser-doxia-module (#947)
+  * Add borders to tables by default, with support for roles and Asciidoctor attributes in asciidoctor-parser-doxia-module (#947)
 
 Bug Fixes::
 
