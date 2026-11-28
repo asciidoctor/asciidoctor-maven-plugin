@@ -195,6 +195,7 @@ NOTE: Unlike in Asciidoctor lists, descriptions are not surrounded by `<p>` and 
 
 * Literal blocks
 * Quotes
+* Thematic breaks (horizontal rules)
 
 * Tables
 ** With and without headers
