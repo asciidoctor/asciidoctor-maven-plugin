@@ -201,7 +201,27 @@ NOTE: Unlike in Asciidoctor lists, descriptions are not surrounded by `<p>` and 
 ** With and without headers
 ** Non-nested tables with basic layouts
 ** Basic formatting inside tables (bold, italics, etc.)
+** Borders and roles, see <<tables>>
 
 * Images, both as block and inline
 
 * Captions in elements listed above
+
+[#tables]
+=== Tables
+
+To change the style of a table, add one or more roles.
+
+With Fluido Skin, you can use these roles:
+
+`table-hover`:: highlights the row below the mouse pointer.
+`table-condensed`:: makes the space in the cells smaller.
+
+You can use the two roles together, for example `[.table-hover.table-condensed]`.
+Other skins can ignore these roles.
+
+You can also use your own roles.
+To define their style, add CSS to your site with a selector such as `.my-role table`, for a role with the name `my-role`.
+
+NOTE: The module does not support the AsciiDoc https://docs.asciidoctor.org/asciidoc/latest/tables/borders/[`frame` and `grid`] attributes.
+You cannot use roles to remove borders or stripes.

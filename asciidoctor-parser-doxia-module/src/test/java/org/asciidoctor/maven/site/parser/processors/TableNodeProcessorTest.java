@@ -64,7 +64,7 @@ class TableNodeProcessorTest {
 
         // Header for now is just first row with class=a
         assertThat(html)
-            .isEqualTo("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+            .isEqualTo("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                 "<tr class=\"a\">" +
                 "<th>Name</th>" +
                 "<th>Language</th></tr>" +
@@ -83,7 +83,7 @@ class TableNodeProcessorTest {
         String html = process(content);
 
         assertThat(html)
-            .isEqualTo(removeLineBreaks("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+            .isEqualTo(removeLineBreaks("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                 "<tr class=\"a\">" +
                 "<td style=\"text-align: left;\">JRuby</td>" +
                 "<td>Java</td></tr>" +
@@ -109,7 +109,7 @@ class TableNodeProcessorTest {
         String html = process(content);
 
         assertThat(html)
-            .isEqualTo("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+            .isEqualTo("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                 "<caption style=\"" + CAPTION_STYLE + "\">Table 1. Table caption&#8230;&#8203;or title</caption>" +
                 "<tr class=\"a\">" +
                 "<td style=\"text-align: left;\">JRuby</td>" +
@@ -142,6 +142,47 @@ class TableNodeProcessorTest {
     }
 
     @Nested
+    class WhenTableHasRoles {
+
+        private static final String TABLE = "<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
+            "<tr class=\"a\">" +
+            "<td style=\"text-align: left;\">JRuby</td>" +
+            "<td>Java</td></tr></table>";
+
+        @Test
+        void should_wrap_table_in_a_division_with_the_role() {
+            String content = "[.table-hover]\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html)
+                .isEqualTo("<div class=\"table-hover\">" + TABLE + "</div>");
+        }
+
+        @Test
+        void should_add_all_roles_to_the_division() {
+            String content = "[.table-hover.my-class]\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html)
+                .isEqualTo("<div class=\"table-hover my-class\">" + TABLE + "</div>");
+        }
+
+        @Test
+        void should_include_the_caption_in_the_division() {
+            String content = "[.table-hover]\n.Title\n|===\n|JRuby |Java\n|===";
+
+            String html = process(content);
+
+            assertThat(html)
+                .startsWith("<div class=\"table-hover\"><table class=\"bodyTable bodyTableBorder\"")
+                .contains(">Table 1. Title</caption>")
+                .endsWith("</table></div>");
+        }
+    }
+
+    @Nested
     class WhenCellContains {
 
         @Test
@@ -152,7 +193,7 @@ class TableNodeProcessorTest {
             String html = process(content);
 
             assertThat(html)
-                .isEqualTo("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+                .isEqualTo("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                     tr("a", td("JRuby", textAlignLeft()) + td("Java")) +
                     tr("b", td("Rubinius", textAlignLeft()) + td("Ruby")) +
                     tr("a",
@@ -169,7 +210,7 @@ class TableNodeProcessorTest {
             String html = process(content);
 
             assertThat(html)
-                .isEqualTo("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+                .isEqualTo("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                     tr("a", td("JRuby", textAlignLeft()) + td("Java")) +
                     tr("b", td("Rubinius", textAlignLeft()) + td("Ruby")) +
                     tr("a",
@@ -186,7 +227,7 @@ class TableNodeProcessorTest {
             String html = process(content);
 
             assertThat(html)
-                .isEqualTo("<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+                .isEqualTo("<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                     tr("a", td("JRuby", textAlignLeft()) + td("Java")) +
                     tr("b", td("Rubinius", textAlignLeft()) + td("Ruby")) +
                     tr("a",
@@ -201,12 +242,12 @@ class TableNodeProcessorTest {
     }
 
     private static String expectedNoLabelBeginning() {
-        return "<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+        return "<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
             "<caption style=\"" + CAPTION_STYLE + "\">Table caption&#8230;&#8203;or title</caption>";
     }
 
     private static String expectedTableWithoutLabel() {
-        return "<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+        return "<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
             "<caption style=\"" + CAPTION_STYLE + "\">Table caption&#8230;&#8203;or title</caption>" +
             "<tr class=\"a\">" +
             "<td style=\"text-align: left;\">JRuby</td>" +
@@ -217,7 +258,7 @@ class TableNodeProcessorTest {
     }
 
     private static String expectedTableWithoutCaption() {
-        return "<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+        return "<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
             "<tr class=\"a\">" +
             "<td style=\"text-align: left;\">JRuby</td>" +
             "<td>Java</td></tr>" +

@@ -29,7 +29,16 @@ new HtmlAsserter(htmlContent).with { asserter ->
     asserter.containsImage("images/asciidoctor-logo.png")
 
     asserter.containsSectionTitle("Table", 3)
+
+    // Table 1: with caption, without roles
+    asserter.containsAhead('<table class="table table-bordered table-striped"')
     asserter.containsTable(2, 3, ["Name", "Language"], "Ruby platforms")
+
+    // Table 2: with role, without caption
+    asserter.contains('<div class="table-hover"><table class="table table-bordered table-striped"')
+    asserter.contains("<th>Name</th>")
+    asserter.contains("<th>Language</th>")
+    asserter.contains("CRuby")
 
     asserter.containsSectionTitle("Literal", 3)
     asserter.containsLiteral("This is a literal.")
@@ -137,6 +146,12 @@ class HtmlAsserter {
     void contains(String text) {
         def found = find(text)
         assertFound("HTML text", text, found)
+    }
+
+    // Does not move the cursor
+    void containsAhead(String text) {
+        if (find(text) < 0)
+            fail("HTML text not found: $text")
     }
 
     void containsMetadata(String name, String value) {

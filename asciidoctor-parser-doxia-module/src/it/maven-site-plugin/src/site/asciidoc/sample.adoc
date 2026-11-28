@@ -32,6 +32,13 @@ image::images/asciidoctor-logo.png[Asciidoctor is awesome]
 |Rubinius |Ruby
 |===
 
+[.table-hover]
+|===
+|Name |Language
+
+|CRuby |C
+|===
+
 === Literal
 
  This is a literal.
