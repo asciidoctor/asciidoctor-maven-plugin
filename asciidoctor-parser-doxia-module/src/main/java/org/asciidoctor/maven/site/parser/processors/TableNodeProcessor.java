@@ -11,6 +11,7 @@ import org.asciidoctor.maven.site.parser.NodeProcessor;
 import org.asciidoctor.maven.site.parser.NodeSinker;
 
 import static org.apache.maven.doxia.sink.Sink.JUSTIFY_LEFT;
+import static org.apache.maven.doxia.sink.SinkEventAttributes.CLASS;
 import static org.apache.maven.doxia.sink.SinkEventAttributes.STYLE;
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 
@@ -42,8 +43,14 @@ public class TableNodeProcessor extends AbstractSinkNodeProcessor implements Nod
         final TableImpl tableNode = (TableImpl) node;
 
         final Sink sink = getSink();
+        // Roles go in a wrapper: because roles replaces Doxia classes instead of add.
+        final List<String> roles = node.getRoles();
+        if (!roles.isEmpty()) {
+            sink.division(SinkAttributes.of(CLASS, String.join(" ", roles)));
+        }
+
         sink.table(SinkAttributes.of(STYLE, Styles.TABLE));
-        sink.tableRows(new int[]{JUSTIFY_LEFT}, false);
+        sink.tableRows(new int[]{JUSTIFY_LEFT}, hasGrid(node));
         final List<Row> header = tableNode.getHeader();
         final List<Row> rows = tableNode.getBody();
 
@@ -78,12 +85,29 @@ public class TableNodeProcessor extends AbstractSinkNodeProcessor implements Nod
         processCaption(node, sink);
 
         sink.table_();
+
+        if (!roles.isEmpty()) {
+            sink.division_();
+        }
+    }
+
+    // Doxia can only enable or disable all borders.
+    private boolean hasGrid(StructuralNode node) {
+        final boolean onlyRowLines = "none".equals(getTableAttribute(node, "frame"))
+            && "rows".equals(getTableAttribute(node, "grid"));
+        return !onlyRowLines;
+    }
+
+    // The table attribute has priority over the 'table-' document attribute
+    private Object getTableAttribute(StructuralNode node, String name) {
+        final Object value = node.getAttribute(name);
+        return value != null ? value : node.getDocument().getAttribute("table-" + name);
     }
 
     private void processCaption(StructuralNode node, Sink sink) {
         // 'null' when not set or '[caption=]'
-        final String tableCaption = (String) node.getAttribute("table-caption");
-        final String caption = node.getCaption();
+        // final String tableCaption = (String) node.getAttribute("table-caption");
+        // final String caption = node.getCaption();
         // disable single caption
 
         // if "[caption=]" -> remove caption

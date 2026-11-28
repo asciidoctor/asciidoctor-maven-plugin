@@ -94,7 +94,7 @@ class ExampleNodeProcessorTest {
         assertThat(html)
             .isEqualTo(div(
                 exampleContentDiv(
-                    "<table class=\"bodyTable\" style=\"background: #FFFFFF\">" +
+                    "<table class=\"bodyTable bodyTableBorder\" style=\"background: #FFFFFF\">" +
                         tr("a", td("Header 1", Map.of("style", "text-align: left;")) + td("Header 2")) +
                         tr("b", td("Column 1, row 1", Map.of("style", "text-align: left;")) + td("Column 2, row 1")) +
                         "</table>"
