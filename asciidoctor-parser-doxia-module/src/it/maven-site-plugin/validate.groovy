@@ -62,6 +62,9 @@ new HtmlAsserter(htmlContent).with { asserter ->
     asserter.containsSectionTitle("Examples", 3)
     asserter.containsExampleDiv()
     asserter.containsExampleDiv()
+
+    asserter.containsSectionTitle("Thematic break", 3)
+    asserter.contains("<p>Text before the break.</p><hr /><p>Text after the break.</p>")
 }
 
 String strong(String text) {

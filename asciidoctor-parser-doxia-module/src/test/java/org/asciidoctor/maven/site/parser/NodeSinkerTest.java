@@ -148,6 +148,15 @@ class NodeSinkerTest {
     }
 
     @Test
+    void should_process_thematic_break_node() {
+        StructuralNode mockNode = mockNode("thematic_break");
+
+        nodeSinker.sink(mockNode);
+
+        assertThat(sinkWriter.toString()).isNotBlank();
+    }
+
+    @Test
     void should_process_ulist_node() {
         StructuralNode mockNode = mockNode("ulist", BlockImpl.class);
         ListItem mockListItem = mockNode("list_item", ListItem.class);

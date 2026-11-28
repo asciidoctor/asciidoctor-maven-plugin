@@ -17,6 +17,8 @@ import org.apache.maven.project.MavenProject;
 import org.asciidoctor.Asciidoctor;
 import org.codehaus.plexus.util.xml.Xpp3DomBuilder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -297,6 +299,19 @@ class AsciidoctorConverterDoxiaParserTest {
         assertThat(throwable).isInstanceOf(ParseException.class);
         assertThat(instances).hasSize(1);
         assertReleased(instances.get(0));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"'''", "---", "- - -", "***", "* * *"})
+    void should_convert_thematic_break(String thematicBreak) throws ParseException {
+        final Sink sink = createSinkMock();
+        final AsciidoctorConverterDoxiaParser parser = mockAsciidoctorDoxiaParser();
+        final String source = "Text before.\n\n" + thematicBreak + "\n\nText after.";
+
+        parser.parse(new StringReader(source), sink);
+
+        assertThat(((TextProviderSink) sink).text)
+            .containsPattern("<p>Text before\\.</p>\\s*</div>\\s*<hr/>\\s*<div class=\"paragraph\">\\s*<p>Text after\\.</p>");
     }
 
     /**

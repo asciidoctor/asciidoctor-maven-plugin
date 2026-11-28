@@ -18,6 +18,7 @@ import org.asciidoctor.maven.site.parser.processors.ParagraphNodeProcessor;
 import org.asciidoctor.maven.site.parser.processors.PreambleNodeProcessor;
 import org.asciidoctor.maven.site.parser.processors.SectionNodeProcessor;
 import org.asciidoctor.maven.site.parser.processors.TableNodeProcessor;
+import org.asciidoctor.maven.site.parser.processors.ThematicBreakNodeProcessor;
 import org.asciidoctor.maven.site.parser.processors.UnorderedListNodeProcessor;
 
 /**
@@ -47,6 +48,7 @@ public class NodeSinker {
             new PreambleNodeProcessor(sink, this),
             new SectionNodeProcessor(sink, this),
             new TableNodeProcessor(sink, this),
+            new ThematicBreakNodeProcessor(sink, this),
             new UnorderedListNodeProcessor(sink, this)
         );
         noOpProcessor = new NoOpNodeProcessor(sink, this);
