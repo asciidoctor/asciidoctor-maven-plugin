@@ -54,6 +54,7 @@ class AsciidoctorHttpMojoBrowserTest {
             for (int i = 0; i < UPDATES; i++) {
                 // when
                 final String newContent = "Updated content " + UUID.randomUUID();
+                awaitLiveReloadReady(page);
                 FileUtils.write(sourceFile, "\n\n" + newContent, UTF_8, true);
                 consoleHolder.awaitProcessingSource();
 
@@ -70,6 +71,17 @@ class AsciidoctorHttpMojoBrowserTest {
             consoleHolder.input("exit");
             consoleHolder.release();
             awaitTermination(mojoThread);
+        }
+    }
+
+    // live.js detects changes against the headers from its first HEAD request on each page load.
+    // It sends a second one only after it stores those headers. A change before that is not detected.
+    private void awaitLiveReloadReady(Page page) {
+        for (int i = 0; i < 2; i++) {
+            page.waitForResponse(
+                response -> "HEAD".equals(response.request().method()),
+                () -> {
+                });
         }
     }
 
