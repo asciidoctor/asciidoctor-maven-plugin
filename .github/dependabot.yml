@@ -29,6 +29,9 @@ updates:
           - "org.mockito:*"
           - "org.projectlombok:*"
           - "com.microsoft.playwright:*"
+      plexus:
+        patterns:
+          - "org.codehaus.plexus:*"
     ignore:
       - dependency-name: org.codehaus.plexus:plexus-utils
         update-types:
