@@ -19,21 +19,20 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 
 A full and complete test run must include both Maven 3 and Maven 4. Run the two builds to validate each change.
 Run them one after the other, because they use the same `target` directories.
+The two builds require SDKMAN. Run the commands of each build in the same shell.
 
-Maven 3 (the version in the Maven wrapper):
+Maven 3 (the same version as `.mvn/wrapper/maven-wrapper.properties`):
 
 ```
-./mvnw clean verify -Prun-its
+sdk use maven 3.10.2
+mvn clean verify -Prun-its
 ```
 
-Maven 4 (requires SDKMAN, Java 17 or later and the `maven4` profile):
+Maven 4 (the same version as `.github/workflows/build-maven-4.yaml`, requires Java 17 or later):
 
 ```
 sdk use maven 4.0.0-rc-7
 mvn clean verify -Prun-its -Pmaven4
 ```
-
-Run these commands in the same shell. They do not change the default Maven version of the user.
-Use the same Maven 4 version as `.github/workflows/build-maven-4.yaml`.
 
 Run the two builds before you report that a change is done. Never use `install`.
