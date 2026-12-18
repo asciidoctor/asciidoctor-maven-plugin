@@ -43,12 +43,6 @@
             <artifactId>doxia-core</artifactId>
             <version>${doxia.version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.apache.maven.doxia</groupId>
-            <artifactId>doxia-site-renderer</artifactId>
-            <version>${doxia.sitetools.version}</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 
     <build>
