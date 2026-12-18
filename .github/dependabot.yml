@@ -21,6 +21,14 @@ updates:
       maven-plugins:
         patterns:
           - "org.apache.maven.plugins:*"
+      test-dependencies:
+        patterns:
+          - "org.junit:*"
+          - "org.junit.jupiter:*"
+          - "org.assertj:*"
+          - "org.mockito:*"
+          - "org.projectlombok:*"
+          - "com.microsoft.playwright:*"
     ignore:
       - dependency-name: org.codehaus.plexus:plexus-utils
         update-types:
