@@ -29,7 +29,6 @@ Maven 3 (the version in the Maven wrapper):
 Maven 4 (requires SDKMAN, Java 17 or later and the `maven4` profile):
 
 ```
-source "$HOME/.sdkman/bin/sdkman-init.sh"
 echo n | sdk install maven 4.0.0-rc-7
 sdk use maven 4.0.0-rc-7
 mvn clean verify -Prun-its -Pmaven4
