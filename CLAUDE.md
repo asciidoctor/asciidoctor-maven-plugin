@@ -26,17 +26,16 @@ Maven 3 (the version in the Maven wrapper):
 ./mvnw clean verify -Prun-its
 ```
 
-Maven 4 (requires Java 17 or later and the `maven4` profile):
+Maven 4 (requires SDKMAN, Java 17 or later and the `maven4` profile):
 
 ```
-MAVEN4_WRAPPER=$(mktemp -d)
-mkdir -p "$MAVEN4_WRAPPER/.mvn/wrapper"
-cp mvnw "$MAVEN4_WRAPPER"
-echo "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/4.0.0-rc-7/apache-maven-4.0.0-rc-7-bin.zip" > "$MAVEN4_WRAPPER/.mvn/wrapper/maven-wrapper.properties"
-"$MAVEN4_WRAPPER/mvnw" clean verify -Prun-its -Pmaven4
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+echo n | sdk install maven 4.0.0-rc-7
+sdk use maven 4.0.0-rc-7
+mvn clean verify -Prun-its -Pmaven4
 ```
 
-These commands use a temporary copy of the wrapper, so they do not change the files of the project.
+Run these commands in the same shell. They do not change the default Maven version of the user.
 Use the same Maven 4 version as `.github/workflows/build-maven-4.yaml`.
 
 Run the two builds before you report that a change is done. Never use `install`.
