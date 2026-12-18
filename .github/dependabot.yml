@@ -29,6 +29,11 @@ updates:
           - "org.mockito:*"
           - "org.projectlombok:*"
           - "com.microsoft.playwright:*"
+      maven-components:
+        patterns:
+          - "org.apache.maven:*"
+          - "org.apache.maven.doxia:*"
+          - "org.codehaus.plexus:*"
     ignore:
       - dependency-name: org.codehaus.plexus:plexus-utils
         update-types:
