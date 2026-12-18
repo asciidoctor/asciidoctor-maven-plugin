@@ -36,6 +36,7 @@ Build / Infrastructure::
   * Migrate release process to Sonatype Central Portal (#1146)
   * Announce releases in Zulip from the release workflow (#761)
   * Remove coveralls.io configuration and badge (#1051)
+  * Group test dependency updates in Dependabot and remove unused `doxia-site-renderer` from asciidoctor-converter-doxia-module (#1164)
 
 == v3.2.0 (2025-03-28)
 
