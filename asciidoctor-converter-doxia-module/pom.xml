@@ -43,6 +43,12 @@
             <artifactId>doxia-core</artifactId>
             <version>${doxia.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-component-annotations</artifactId>
+            <version>${plexus-component-metadata.version}</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>

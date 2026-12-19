@@ -49,6 +49,12 @@
             <version>${doxia.sitetools.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-component-annotations</artifactId>
+            <version>${plexus-component-metadata.version}</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
