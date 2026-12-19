@@ -40,7 +40,7 @@ Build / Infrastructure::
   * Group Maven core, Doxia and Plexus dependency updates in Dependabot (#1172)
   * Declare `plexus-component-annotations` in the Doxia modules to fix the build with Maven 4.0.0-rc-7 (#1175)
   * Use a single Maven 4 version for the `maven4` profile and the CI builds, and allow Dependabot to update it (#1177)
-  * Bump JRuby to v9.4.16.1
+  * Bump JRuby to v9.4.16.1 and limit Dependabot updates to v9
 
 == v3.2.0 (2025-03-28)
 

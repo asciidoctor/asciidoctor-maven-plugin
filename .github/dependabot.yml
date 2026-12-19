@@ -50,3 +50,7 @@ updates:
       - dependency-name: org.junit:junit-bom
         update-types:
           - "version-update:semver-major"
+      # JRuby 10 requires Java 21. JRuby does not use semver (versions have 4 components), so use a range
+      - dependency-name: org.jruby:jruby
+        versions:
+          - "[10,)"
