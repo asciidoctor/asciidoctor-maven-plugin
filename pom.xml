@@ -242,14 +242,13 @@
         <profile>
             <id>maven4</id>
             <properties>
-                <!-- Single source of the Maven 4 version, the CI build also reads it from here -->
                 <maven4.version>4.0.0-rc-7</maven4.version>
                 <maven.version>${maven4.version}</maven.version>
                 <plexus-utils.version>4.0.2</plexus-utils.version>
             </properties>
             <dependencyManagement>
                 <dependencies>
-                    <!-- Only exists in Maven 4, it allows Dependabot to update 'maven4.version' -->
+                    <!-- Maven 4 only dependency to avoid interference with Maven 3. Other candidates: maven-api-core, maven-xml. -->
                     <dependency>
                         <groupId>org.apache.maven</groupId>
                         <artifactId>maven-api-xml</artifactId>
