@@ -14,8 +14,26 @@ on:
       - docs/**
 
 jobs:
+  maven-version:
+    name: Read Maven 3 version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read 'maven.version' from pom.xml
+        id: read
+        # Match only a literal 3.x version: the 'maven4' profile sets the same property
+        run: |
+          version=$(sed -n 's|.*<maven.version>\(3\..*\)</maven.version>.*|\1|p' pom.xml)
+          if [ -z "$version" ]; then
+            echo "::error::Property 'maven.version' with a 3.x version not found in pom.xml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
   build:
     name: Build
+    needs: maven-version
     strategy:
       fail-fast: false
       max-parallel: 12
@@ -29,10 +47,10 @@ jobs:
           - 17
           - 21
           - 25
-        # Support 1-year-old version + latest minor
+        # Support 1-year-old version + latest version ('maven.version' in pom.xml, updated by Dependabot)
         maven:
           - 3.9.11
-          - 3.10.0
+          - ${{ needs.maven-version.outputs.version }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: s4u/setup-maven-action@v1.22.0

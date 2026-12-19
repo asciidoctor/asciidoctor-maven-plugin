@@ -35,6 +35,10 @@ updates:
           - "org.apache.maven.doxia:*"
           - "org.codehaus.plexus:*"
     ignore:
+      # Keep 'maven.version' and the Maven wrapper in current Maven major version
+      - dependency-name: org.apache.maven:*
+        update-types:
+          - "version-update:semver-major"
       - dependency-name: org.codehaus.plexus:plexus-utils
         update-types:
           - "version-update:semver-major"
