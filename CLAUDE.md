@@ -28,7 +28,7 @@ sdk use maven 3.10.2
 mvn clean verify -Prun-its
 ```
 
-Maven 4 (the same version as `.github/workflows/build-maven-4.yaml`, requires Java 17 or later):
+Maven 4 (the same version as `maven4.version` in `pom.xml`, requires Java 17 or later):
 
 ```
 sdk use maven 4.0.0-rc-7
