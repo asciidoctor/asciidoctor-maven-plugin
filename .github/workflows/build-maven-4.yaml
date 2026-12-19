@@ -14,8 +14,25 @@ on:
       - docs/**
 
 jobs:
+  maven-version:
+    name: Read Maven 4 version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read 'maven4.version' from pom.xml
+        id: read
+        run: |
+          version=$(sed -n 's|.*<maven4.version>\(.*\)</maven4.version>.*|\1|p' pom.xml)
+          if [ -z "$version" ]; then
+            echo "::error::Property 'maven4.version' not found in pom.xml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
   build:
     name: Build
+    needs: maven-version
     strategy:
       fail-fast: false
       max-parallel: 12
@@ -29,7 +46,7 @@ jobs:
           - 21
           - 25
         maven:
-          - 4.0.0-rc-7
+          - ${{ needs.maven-version.outputs.version }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: s4u/setup-maven-action@v1.22.0
