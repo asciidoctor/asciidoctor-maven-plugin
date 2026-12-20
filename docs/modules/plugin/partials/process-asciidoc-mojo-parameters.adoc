@@ -15,12 +15,12 @@ sourceDocumentName:: an override to process a single source file; defaults to al
 
 [#configuration-sourceDocumentExtensions]
 sourceDocumentExtensions:: (named `extensions` in v1.5.3 and below) a `List<String>` of non-standard file extensions to convert.
-Currently, _ad_, _adoc_, and _asciidoc_ will be converted by default
+By default, _ad_, _adoc_, _asc_ and _asciidoc_ are converted.
 
 [#configuration-resources]
 resources:: list of resource files to copy to the output directory (e.g., images, css).
 The configuration follows the same patterns as the `maven-resources-plugin`.
-If not set, all resources inside `$\{sourceDirectory}` are copied.
+If not set, all resources inside `$\{sourceDirectory}` are copied, except AsciiDoc sources, docinfo files and hidden or internal files.
 +
 [NOTE]
 ====
@@ -34,13 +34,13 @@ When converting to HTML, images must be copied to the output location so that th
 ----
 <resources>
     <resource>
-        <!-- (Mandatory) Directory to copy from. Paths are relative to maven's ${baseDir} -->
+        <!-- (Mandatory) Directory to copy from. Paths are relative to Maven's ${basedir} -->
         <directory>DIRECTORY</directory>
         <!-- (Optional) Directory to copy to. By default uses the option `outputDirectory` -->
         <targetPath>OUTPUT_DIR</targetPath>
-        <!-- (Optional) NOTE: SVN, GIT and other version control files are excluded by default, there's no need to add them -->
+        <!-- (Optional) NOTE: AsciiDoc sources, docinfo files, and names that start with '_' or '.' are excluded by default, there's no need to add them -->
         <excludes>
-            <exclude>**/.txt</exclude>
+            <exclude>**/*.txt</exclude>
         </excludes>
         <!-- (Optional) If not set, includes all files but default exceptions mentioned -->
         <includes>
@@ -53,7 +53,7 @@ When converting to HTML, images must be copied to the output location so that th
 ----
 
 [#configuration-outputDirectory]
-outputDirectory:: locations where converted sources and copied resources will be places.
+outputDirectory:: location where converted sources and copied resources will be placed.
 Note that relative paths are added to the project root path.
 Defaults to [.path]_${project.build.directory}/generated-docs_.
 
@@ -91,7 +91,7 @@ Defaults to `false`
 backend:: defaults to `html5`
 
 [#configuration-doctype]
-doctype:: defaults to `null` (which trigger's Asciidoctor's default of `article`)
+doctype:: defaults to `null` (which triggers Asciidoctor's default of `article`)
 
 [#configuration-eruby]
 eruby:: defaults to erb, the version used in JRuby
@@ -107,7 +107,7 @@ templateEngine:: template engine to use for the custom converter templates, disa
 
 [#configuration-templateCache]
 templateCache:: enables the built-in cache used by the template converter when reading the source of template files.
-Only relevant if the `:template_dirs` option is specified, defaults to `true`.
+Only relevant if the `templateDirs` option is specified, defaults to `true`.
 
 [#configuration-sourcemap]
 sourcemap:: adds file and line number information to each parsed block (`lineno` and `source_location` attributes), defaults to `false`
@@ -116,8 +116,8 @@ sourcemap:: adds file and line number information to each parsed block (`lineno`
 catalogAssets:: tells the parser to capture images and links in the reference table available via the `references` property on the document AST object (experimental), defaults to `false`
 
 [#configuration-attributes]
-attributes:: a `Map<String,Object>` of Asciidoctor attributes to pass for conversion, defaults to `null`.
-Refer to the http://asciidoctor.org/docs/user-manual/#attribute-catalog[catalog of document attributes] in the Asciidoctor user manual for a complete list.
+attributes:: a `Map<String,Object>` of Asciidoctor attributes to pass for conversion, empty by default.
+Refer to the https://docs.asciidoctor.org/asciidoc/latest/attributes/document-attributes-ref/[document attributes reference] in the AsciiDoc documentation for a complete list.
 +
 [source,xml]
 .example
@@ -129,6 +129,7 @@ Refer to the http://asciidoctor.org/docs/user-manual/#attribute-catalog[catalog 
     <source-highlighter>coderay</source-highlighter>
 </attributes>
 ----
++
 In addition to attributes set in this section, Maven properties are also passed as attribute (replacing . by - in the name).
 These include those defined in the `<properties>` section of the project, parent projects and the user's `settings.xml`.
 +
@@ -150,8 +151,9 @@ include::partial$setting-boolean-attributes.adoc[]
 [#configuration-embedAssets]
 embedAssets:: embeds the CSS file and images into the output, defaults to `false`
 
-[#configuration-gemPaths]
-gemPaths:: enables to specify the location to one or more gem installation directories (same as GEM_PATH environment var), `empty` by default
+[#configuration-gemPath]
+gemPath:: enables to specify the location to one or more gem installation directories (same as GEM_PATH environment var), `empty` by default.
+Separate the directories with the path separator of the operating system (`:` on Linux and macOS, `;` on Windows).
 
 [#configuration-requires]
 requires:: a `List<String>` to specify additional Ruby libraries not packaged in AsciidoctorJ, `empty` by default
@@ -197,10 +199,10 @@ This method does not require any configuration in the [.path]_pom.xml_, see link
 
 [#configuration-enableVerbose]
 enableVerbose:: enables Asciidoctor verbose messages, defaults to `false`.
-Enable it, for example, if you want to validate https://asciidoctor.org/docs/user-manual/#validating-internal-cross-references[internal cross references] and capture the messages with the logHandler option.
+Enable it, for example, if you want to validate https://docs.asciidoctor.org/asciidoc/latest/macros/xref-validate/[internal cross references] and capture the messages with the logHandler option.
 
 [#configuration-logHandler]
-logHandler:: enables processing options for Asciidoctor messages (e.g. errors on missing included files), to either hide messages or setup build fail conditions based on them.
+logHandler:: enables processing options for Asciidoctor messages (e.g. errors on missing included files), to either hide messages or set up build fail conditions based on them.
 Options are:
 
 * `outputToConsole`: `Boolean`, defaults to `true`.
@@ -221,7 +223,7 @@ So, when enabling `outputToConsole`, some messages will appear duplicated as bot
 +
 Currently, two conditions can be defined:
 
-** `severity`: severity of the Asciidoctor message, in order: `INFO`,`WARN`,`ERROR`,`FATAL`,`UNKNOWN`.
+** `severity`: severity of the Asciidoctor message, in order: `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`, `UNKNOWN`.
 Build will fail if a message is found of severity equal or higher.
 
 ** `containsText`: text to search inside messages.
@@ -242,5 +244,5 @@ For example, set `include` to fail on any issue related to included files regard
 <2> Build will fail on any message of severity `DEBUG` or higher, that includes all.
 All matching messages will appear as ERROR in Maven output.
 +
-NOTE: Since version 1.5.8 of AsciidoctorJ set `enableVerbose` to `true` option to validate internal cross references, this is being improved to avoid false positives-
-See https://github.com/asciidoctor/asciidoctor/issues/2722[#2722] if your are interested in the details.
+NOTE: Since version 1.5.8 of AsciidoctorJ set `enableVerbose` to `true` option to validate internal cross references, this is being improved to avoid false positives.
+See https://github.com/asciidoctor/asciidoctor/issues/2722[#2722] if you are interested in the details.

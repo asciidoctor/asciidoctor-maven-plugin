@@ -3,7 +3,7 @@
 :navtitle: process-asciidoc
 
 Converts AsciiDoc documents using {uri-asciidoctorj}[AsciidoctorJ].
-Additionally, the goal takes care of placing additional resources (eg. images) in the output path.
+Additionally, the goal takes care of placing additional resources (e.g. images) in the output path.
 
 include::partial$breaking-changes-warning.adoc[]
 

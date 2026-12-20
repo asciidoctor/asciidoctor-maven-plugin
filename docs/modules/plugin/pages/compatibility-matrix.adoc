@@ -18,8 +18,12 @@ Versions not listed below are not supported, please consider upgrading.
 |===
 |Asciidoctor Maven Plugin | AsciidoctorJ | Supported
 
-|v3.x.x
+|v3.1.x ~ v3.2.x
 |v2.x.x, v3.x.x
+|Yes
+
+|v3.0.x
+|v2.x.x
 |Yes
 
 |===

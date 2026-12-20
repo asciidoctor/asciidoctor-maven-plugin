@@ -6,12 +6,12 @@ That means you will get the same HTML as using Asciidoctor but some elements may
 
 This module should be used by:
 
-* Users interested in full AsciiDoc support and willing to work con custom CSS styles or custom templates.
+* Users interested in full AsciiDoc support and willing to work on custom CSS styles or custom templates.
 * Those already using `asciidoctor-maven-plugin` v2 or prior module since this offers the same functionality.
 
 == Setup
 
-To author your Maven-generated site in AsciiDoc, you must first add a dependency on the Asciidoctor plugin to your maven-site-plugin declaration.
+To author your Maven-generated site in AsciiDoc, you must first add a dependency on this module to your maven-site-plugin declaration.
 
 [source,xml,subs=attributes+]
 .Maven site integration
@@ -38,12 +38,13 @@ TIP: You can find a full example in the {uri-examples}[Asciidoctor Maven example
 
 The Asciidoctor Doxia module follows the maven-site-plugin conventions for file location, and delegates all resource management to it.
 
-First, all of your AsciiDoc-based files should be placed in [.path]_src/site/asciidoc_ with an extension of `.adoc`.
+First, all of your AsciiDoc-based files should be placed in [.path]_src/site/asciidoc_ with an extension of `.adoc` or `.asciidoc`.
 These files will be converted into the [.path]_target/site_ directory.
 For example, the file [.path]_src/site/asciidoc/usage.adoc_ will be converted into [.path]_target/site/usage.html_.
 
-NOTE: Since `maven-site-plugin` v3.20.0, paths apply a default locale configuration.
-If locale is not set, sources must be places in [.path]_src/site/*en*/asciidoc/_.
+NOTE: If you set the `locales` option of `maven-site-plugin`, sources must be placed in a directory for that locale.
+For example, [.path]_src/site/*en*/asciidoc_ for `en`.
+Only one locale is supported for each plugin execution.
 
 Then, all resources (images, css, etc.) should be placed in [.path]_src/site/resources_.
 These will be automatically copied into [.path]_target/site_.
@@ -129,9 +130,9 @@ Sets the root path for resources.
 Not set by default, AsciiDoc documents will be searched in [.path]_src/site/asciidoc_.
 External resources should be located in [.path]_src/site/resources_.
 +
-NOTE: Consider using maven-site-plugin's `siteDirectory` instead for better integration with the site functions (ie. resource copying).
+NOTE: Consider using maven-site-plugin's `siteDirectory` instead for better integration with the site functions (i.e., resource copying).
 
-templatesDirs (also template_dirs)::
+templateDirs (also template_dirs)::
 Built-in templates are supported by specifying one or more template directories.
 This feature enables you to provide custom templates for converting any node in the tree (e.g., document, section, listing, etc).
 Custom templates can be extremely helpful when trying to customize the appearance of your site.
@@ -158,6 +159,6 @@ These include those defined in the `<properties>` section of the project, parent
 logHandler::
 Enables processing of Asciidoctor messages.
 For example to hide them, enable finer detail or fail the build on certain scenarios (e.g. missing included files).
-To see all options refer to the main plugin xref:plugin:goals/http.adoc#configuration-logHandler[logHandler configuration].
+To see all options refer to the main plugin xref:plugin:goals/process-asciidoc.adoc#configuration-logHandler[logHandler configuration].
 +
 NOTE: Since v3.1.0+ the source filename will be displayed alongside issues found during conversion.

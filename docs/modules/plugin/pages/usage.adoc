@@ -8,12 +8,12 @@ These are the minimal steps to convert your AsciiDoc documents to HTML with the 
 
 . Add the minimal configuration to your [.path]_pom.xml_.
 +
-[source,xml]
+[source,xml,subs="attributes+"]
 ----
 <plugin>
     <groupId>org.asciidoctor</groupId>
     <artifactId>asciidoctor-maven-plugin</artifactId>
-    <version>${asciidoctor.maven.plugin.version}</version>
+    <version>{release-version}</version>
     <executions>
         <execution>
             <id>asciidoc-to-html</id>
