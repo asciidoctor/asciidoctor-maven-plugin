@@ -42,6 +42,7 @@ Build / Infrastructure::
   * Use a single Maven 4 version for the `maven4` profile and the CI builds, and allow Dependabot to update it (#1177)
   * Bump JRuby to v9.4.16.1 and limit Dependabot updates to v9 (#1179)
   * Use the `maven.version` property in the CI builds, and limit Dependabot updates of Maven to the current major version (#1183)
+  * Use maven-site-plugin 3.22.0 in the integration tests, and allow Dependabot to update it (#1184)
 
 == v3.2.0 (2025-03-28)
 

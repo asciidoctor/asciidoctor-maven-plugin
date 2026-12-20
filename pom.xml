@@ -72,6 +72,7 @@
         <maven.version>3.10.3</maven.version>
         <doxia.version>2.2.0</doxia.version>
         <doxia.sitetools.version>2.2.0</doxia.sitetools.version>
+        <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
         <plexus-component-metadata.version>2.2.0</plexus-component-metadata.version>
         <plexus-utils.version>3.7.0</plexus-utils.version>
         <asciidoctorj.version>3.1.0</asciidoctorj.version>
@@ -113,6 +114,12 @@
                 <version>5.14.5</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- Used only in the Doxia modules IT's. Declared here to let Dependabot update the version. -->
+            <dependency>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-site-plugin</artifactId>
+                <version>${maven-site-plugin.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
