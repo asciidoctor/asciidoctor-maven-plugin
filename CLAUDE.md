@@ -21,7 +21,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 
 - SDKMAN, to select the Maven version.
 - Java 17 or later. Maven 4 does not run on earlier versions.
-- Maven 3.10.2, the same version as `.mvn/wrapper/maven-wrapper.properties`.
+- Maven 3.10.3, the same version as `.mvn/wrapper/maven-wrapper.properties`.
 - Maven 4.0.0-rc-7, the same version as `maven4.version` in `pom.xml`.
 
 ### Run the tests
@@ -36,7 +36,7 @@ Run the two builds to validate each change, before you report that the change is
 Maven 3:
 
 ```
-sdk use maven 3.10.2
+sdk use maven 3.10.3
 mvn clean verify -Prun-its
 ```
 

@@ -1,2 +1,2 @@
-WARNING: 2.0.0 version introduced breaking changes.
-If you are upgrading from a previous version, please read the xref:v2-migration-guide.adoc[v2 migration guide].
+WARNING: Versions 2.0.0 and 3.0.0 introduced breaking changes.
+If you are upgrading from a previous version, please read the xref:v2-migration-guide.adoc[v2 migration guide] and the xref:v3-migration-guide.adoc[v3 migration guide].

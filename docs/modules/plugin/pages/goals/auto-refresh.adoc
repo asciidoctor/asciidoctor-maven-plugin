@@ -31,7 +31,7 @@ include::partial$basic-maven-setup.adoc[]
 <2> The asciidoctor-maven-plugin does not run in any phase by default, so one must be specified.
 <3> The Asciidoctor Maven plugin auto-refresh goal.
 
-Once started, this will keep the maven process running until you type the `exit` or `quit` command in the console.
+Once started, this will keep the Maven process running until you type the `exit` or `quit` command in the console.
 Or it is manually killed with kbd:[Ctrl+C].
 
 // TODO add animated gif showing this
@@ -39,7 +39,7 @@ Or it is manually killed with kbd:[Ctrl+C].
 [#auto-refresh-goal-config-note]
 [NOTE]
 ====
-Due to some maven limitations, it is possible to run `auto-refresh` on your current project without changes provided the configuration is at top plugin level.
+Due to some Maven limitations, it is possible to run `auto-refresh` on your current project without changes provided the configuration is at top plugin level.
 Running `mvn asciidoctor:auto-refresh` will start, but will ignore `<configuration>` blocks inside `<executions>`.
 
 [source,xml,subs=attributes+]
@@ -65,10 +65,12 @@ Running `mvn asciidoctor:auto-refresh` will start, but will ignore `<configurati
             <goals>
                 <goal>process-asciidoc</goal>
             </goals>
+            <configuration> <!--2-->
+                <attributes>
+                    <docinfo>shared</docinfo>
+                </attributes>
+            </configuration>
         </execution>
-        <configuration> <!--2-->
-            <docinfo1>true</docinfo1>
-        </configuration>
     </executions>
 </plugin>
 ----
@@ -78,7 +80,7 @@ Running `mvn asciidoctor:auto-refresh` will start, but will ignore `<configurati
 
 == Configuration
 
-This goal inherits the same parameters as xref:goals/process-asciidoc.adoc[process-asciidoc] and adds an additional parameter:
+This goal inherits the same parameters as xref:goals/process-asciidoc.adoc[process-asciidoc] and adds these parameters:
 
 include::partial$auto-refresh-mojo-parameters.adoc[]
 
@@ -90,5 +92,5 @@ include::partial$process-asciidoc-mojo-parameters.adoc[]
 
 // TODO unify this with the explanation at the end of http goal setup section
 
-If `failIf` is set and errors are present after start, these will be reported but the plugin will continue running.
-If errors are found during initialization, plugin won't start.
+If a `failIf` condition is met, the errors are reported but the plugin continues running.
+This applies to the initial conversion and to the conversions that follow.

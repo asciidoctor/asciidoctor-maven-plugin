@@ -20,7 +20,7 @@ Improvements (Site Modules)::
 
 Bug Fixes::
 
-  * fix concurrency issue (#821)
+  * Fix concurrency issue (#821)
   * Close Asciidoctor instance and unregister LogHandler after conversion to avoid memory leaks in long-lived JVMs like mvnd (#1116)
   * Fix browser live reload in `asciidoctor:http` by returning the `HEAD` response metadata required for change detection (#1101)
 
@@ -43,6 +43,10 @@ Build / Infrastructure::
   * Bump JRuby to v9.4.16.1 and limit Dependabot updates to v9 (#1179)
   * Use the `maven.version` property in the CI builds, and limit Dependabot updates of Maven to the current major version (#1183)
   * Use maven-site-plugin 3.22.0 in the integration tests, and allow Dependabot to update it (#1184)
+
+Documentation::
+
+  * Fix typos, broken links and options that did not match the code (#1185)
 
 == v3.2.0 (2025-03-28)
 

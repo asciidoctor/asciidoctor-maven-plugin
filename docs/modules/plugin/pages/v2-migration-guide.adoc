@@ -9,11 +9,11 @@ NOTE: New configuration details are highlighted in *bold*.
 
 == Motivations
 
-Changes are mainly motivated to make the maven integration as seamless as possible with Asciidoctor.
+Changes are mainly motivated to make the Maven integration as seamless as possible with Asciidoctor.
 With that goal in mind most of the changes fall under one of these cases.
 
 * Align with Asciidoctor conventions and default values.
-Also, when possible aligning with other build solutions options like the https://github.com/asciidoctor/asciidoctor-gradle-plugin[gradle plugin] or https://antora.org/[Antora].
+Also, when possible aligning with other build solutions options like the https://github.com/asciidoctor/asciidoctor-gradle-plugin[Gradle plugin] or https://antora.org/[Antora].
 * Make clear distinction between Asciidoctor options and attributes.
 This simplifies the plugin's code and projects' configuration avoiding ambiguities.
 
@@ -28,7 +28,7 @@ If you are forced to use Java 7, we recommend using the version 1.5.8 with Ascii
 
 Related discussion: https://github.com/asciidoctor/asciidoctor-maven-plugin/issues/296
 
-Until v1.5.8 it was possible to set the `imagesdir` Asciidoctor attribute (https://asciidoctor.org/docs/user-manual/#setting-the-location-of-images) using the special `imagesDir` configuration as follows.
+Until v1.5.8 it was possible to set the `imagesdir` Asciidoctor attribute (https://docs.asciidoctor.org/asciidoc/latest/macros/images-directory/) using the special `imagesDir` configuration as follows.
 
 [source,xml]
 ----
@@ -38,7 +38,7 @@ Until v1.5.8 it was possible to set the `imagesdir` Asciidoctor attribute (https
 ----
 
 Additionally, this configuration had as default value `images`, which meant that you could just put your images inside a directory called like that.
-However, this is a different behavior from default Asciidoctor (https://asciidoctor.org/docs/user-manual/#setting-the-location-of-images[#setting-the-location-of-images]) as well as other build tools like asciidoctor-gradle-plugin.
+However, this is a different behavior from default Asciidoctor (https://docs.asciidoctor.org/asciidoc/latest/macros/images-directory/[images directory]) as well as other build tools like asciidoctor-gradle-plugin.
 
 *Version 2.0.0 will align with Asciidoctor removing the default value and encouraging the configuration of `imagesdir` as any other attribute.*
 If you are relying on the default value, make sure to add the attribute as in the example.
@@ -97,7 +97,7 @@ From showing console warning messages, to removing lines of text amongst others.
 
 Related discussion: https://github.com/asciidoctor/asciidoctor-maven-plugin/issues/265
 
-As stated in https://asciidoctor.org/docs/user-manual/#ruby-api-options `template_dir` option is deprecated in favor of `template_dirs`.
+As stated in https://docs.asciidoctor.org/asciidoctor/latest/api/options/ `template_dir` option is deprecated in favor of `template_dirs`.
 Following this change the plugin configuration `<templateDir>` will be replaced by `templateDirs`.
 This will allow the use of multiple template directories.
 
@@ -149,14 +149,14 @@ Previous versions of the plugin search for AsciiDoc documents in `src/main/ascii
 In case the folder does not exist, the plugin skips the execution.
 
 This is being changed to a fallback mechanism where several paths are searched in specific order.
-The new default value is `src/docs/asciidoc` to reflect the difference in  nature of AsciiDoc sources from executable code.
+The new default value is `src/docs/asciidoc` to reflect the difference in nature of AsciiDoc sources from executable code.
 If the path does not exist, `src/asciidoc` and `src/main/asciidoc` are searched for in that order.
 
 *This change does not break compatibility* and has the advantage of following the same pattern as the https://github.com/asciidoctor/asciidoctor-gradle-plugin[asciidoctor-gradle-plugin], making easier to test both plugins.
 
 == AsciidoctorJ changes
 
-Not part of the asciidoctor-maven-plugin, but important to consider during upgrade, the https://github.com/asciidoctor/asciidoctorj/tree/v2.0.0-RC.1#extension-api[AsciidocotorJ extension API] has suffered modifications.
+Not part of the asciidoctor-maven-plugin, but important to consider during upgrade, the https://github.com/asciidoctor/asciidoctorj/tree/v2.0.0-RC.1#extension-api[AsciidoctorJ extension API] has suffered modifications.
 
 These are simple and can be spotted with help of the IDE once the AsciidoctorJ dependency has been updated.
 Please, review them alongside the maven-plugin.

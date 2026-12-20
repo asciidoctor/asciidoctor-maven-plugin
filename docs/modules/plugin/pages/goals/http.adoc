@@ -13,7 +13,7 @@ The possibilities have not been explored and are not officially supported, but f
 
 == Setup
 
-The file extension is not necessary for html files in the URL.
+The file extension is not necessary for HTML files in the URL.
 For example, the document _manual.html_ placed in the root path will be accessible as simply _pass:c[http://localhost:2000/manual]_.
 
 include::partial$basic-maven-setup.adoc[]
@@ -39,17 +39,16 @@ include::partial$basic-maven-setup.adoc[]
 ----
 <1> This is simply a unique id for the execution.
 <2> The asciidoctor-maven-plugin does not run in any phase by default, so one must be specified.
-<3> The Asciidoctor Maven plugin conversion goal.
+<3> The Asciidoctor Maven plugin http goal.
 <4> Maven plugin additional parameters.
 Here we change the port to 8080.
 
 This goal shares the following features (and limitations) with xref:goals/auto-refresh.adoc[auto-refresh].
 
-* Once started, the maven process will keep running until explicitly stopped (`exit`, `quit` commands or kbd:[Ctrl+C]).
-* Deleted or moved files will remain the in output directory until a clean is run.
+* Once started, the Maven process will keep running until explicitly stopped (`exit`, `quit` commands or kbd:[Ctrl+C]).
+* Deleted or moved files will remain in the output directory until a clean is run.
 * To take full advantage of all configuration options, the goal must be explicitly configured in the _pom.xml_ (see xref:goals/auto-refresh.adoc#auto-refresh-goal-config-note[setup note]).
-* When a `failIf` condition occurs the goal will fail to complete and the server won't start.
-But once started successfully these won't stop the server.
+* When a `failIf` condition is met, the errors are reported but the server continues running.
 
 == Configuration
 

@@ -9,6 +9,6 @@ You may need to add custom CSS or Asciidoctor templates. +
 This is continuation of the previous `asciidoctor-maven-plugin`.
 * xref:parser-module-setup-and-configuration.adoc[Parser Doxia Module] converts AsciiDoc sources into HTML using custom converters, adapting the output to better match Maven Site styles.
 This module offers the better out-of-the-box experience and does not require additional CSS styles or other elements. +
-However, not all AsciiDoc structures are supported _YET_ and this module is considered _experimental_.
+However, not all AsciiDoc structures are supported _YET_ and this module is considered in _Beta_.
 See the list of currently supported features in xref:parser-module-setup-and-configuration.adoc#supported-asciidoc-elements[Supported AsciiDoc elements].
 

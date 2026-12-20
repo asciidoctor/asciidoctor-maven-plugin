@@ -10,7 +10,7 @@ NOTE: New configuration details are highlighted in *bold*.
 == Motivations
 
 Changes in this version have been motivated to improve the plugin evolution and maintenance.
-With that goal in mind, the single project that contained both the maven plugin and site integration components has been split into different maven submodules.
+With that goal in mind, the single project that contained both the Maven plugin and site integration components has been split into different Maven submodules.
 The main advantage for most users is that usage of the asciidoctor-maven-plugin will not require downloading Doxia dependencies.
 
 Users of the site module see xref:site-integration:v3-migration-guide.adoc[v3 migration guide for site module].
@@ -23,8 +23,8 @@ Minimal Java version is 11.
 
 Note this also imposes versions on dependencies, for example:
 
-* Only AsciidoctorJ v2.5.x
-* Only asciidoctorj-diagram previous v2.2.8
+* AsciidoctorJ v2.5.x, or v3.x.x since version 3.1.0 of the plugin
+* With AsciidoctorJ v2.5.x, only asciidoctorj-diagram versions before v2.2.8
 
 === Minimal AsciidoctorJ version
 
@@ -36,7 +36,7 @@ This simplifies the current plugin code and allows for removal of Java reflectio
 [,xml,subs=attributes+]
 .invalid configuration
 ----
- <plugin>
+<plugin>
     <groupId>org.asciidoctor</groupId>
     <artifactId>asciidoctor-maven-plugin</artifactId>
     <version>{release-version}</version>
@@ -61,7 +61,7 @@ The new option works exactly the same with the same semantics.
 [,xml]
 .invalid configuration
 ----
- <plugin>
+<plugin>
     <groupId>org.asciidoctor</groupId>
     <artifactId>asciidoctor-maven-plugin</artifactId>
     <version>3.0.0</version>
@@ -74,7 +74,7 @@ The new option works exactly the same with the same semantics.
 [,xml]
 .new configuration
 ----
- <plugin>
+<plugin>
     <groupId>org.asciidoctor</groupId>
     <artifactId>asciidoctor-maven-plugin</artifactId>
     <version>3.0.0</version>

@@ -11,10 +11,10 @@ NOTE: New configuration details are highlighted in *bold*.
 
 == Motivations
 
-Changes in this version have been motivated to provide a new easier to use asciidoctor to build sites with Maven site plugin.
-With that goal in mind, the single project that contained both the maven plugin and site integration components has been split into different maven submodules.
+Changes in this version have been motivated to provide a new easier to use Asciidoctor to build sites with Maven site plugin.
+With that goal in mind, the single project that contained both the Maven plugin and site integration components has been split into different Maven submodules.
 
-The old Doxia module embedded in `asciidocto-maven-plugin` library it's now an independent JAR called `{doxia-compatible-module-name}`, and a new one has been created `{doxia-new-module-name}`.
+The old Doxia module embedded in `asciidoctor-maven-plugin` library it's now an independent JAR called `{doxia-compatible-module-name}`, and a new one has been created `{doxia-new-module-name}`.
 
 == Changes
 
@@ -24,8 +24,8 @@ Minimal Java version is 11.
 
 Note this also imposes versions on dependencies, for example:
 
-* Only AsciidoctorJ v2.5.x
-* Only asciidoctorj-diagram previous v2.2.8
+* AsciidoctorJ v2.5.x, or v3.x.x since version 3.1.0 of the modules
+* With AsciidoctorJ v2.5.x, only asciidoctorj-diagram versions before v2.2.8
 
 === Site plugin module renamed
 

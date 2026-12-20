@@ -4,7 +4,12 @@ Configuration options can be set (but not replaced) using system properties dire
 
  mvn generate-resources -Dasciidoctor.sourceDirectory=src/docs -Dasciidoctor.outputDirectory=target/docs
 
-All options follow the naming convention _`asciidoctor.` + option_name_.
+Options follow the naming convention _`asciidoctor.` + option_name_, with these exceptions:
+
+* `enableVerbose` uses `asciidoctor.verbose`.
+* `interval` and `refreshOn` use the prefix `asciidoctor.refresher.`, for example `asciidoctor.refresher.interval`.
+* `port` and `home` use the prefix `asciidoctor.http.`, for example `asciidoctor.http.port`.
+* `resources`, `extensions` and `logHandler` can only be set in the _pom.xml_.
 
 In order to provide a higher degree of flexibility `attributes` configuration follows a different behavior.
 Attributes defined through the command line are added to the ones already found in the XML configuration.
