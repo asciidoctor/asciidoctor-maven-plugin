@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.release-info.outputs.tag }}
-      version: ${{ steps.release-info.outputs.version }}
+      version: ${{ steps.docs.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -40,16 +40,24 @@ jobs:
         run: echo -e "${{ env.GPG_PRIVATE_KEY }}" | gpg --import --batch
       - name: Build artifacts
         run: ./mvnw clean verify -e -B -Prelease -Dmaven.test.skip
+      # 'release:prepare' pushes this commit together with its own commits
+      - name: Update docs and changelog
+        id: docs
+        run: |
+          version="$(./mvnw -N -q help:evaluate -Dexpression=project.version -DforceStdout)"
+          version="${version%-SNAPSHOT}"
+          date="$(date -u +%F)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          .github/scripts/update-docs-version.sh "$version" "$date"
+          git commit -a -m "Update docs and changelog for v$version"
       - name: Publish artifacts
         run: ./mvnw release:prepare release:perform -e -B -Darguments="-Prelease -Dmaven.test.skip"
-      - name: Get release information
+      - name: Get release tag
         id: release-info
         continue-on-error: true
         run: |
           tag="$(git describe --tags --abbrev=0)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          version="$(./mvnw -N -q -f target/checkout/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Release published
         run: |
           {
@@ -58,8 +66,50 @@ jobs:
             echo "Check the deployment status at https://central.sonatype.com/publishing/deployments"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-  announce:
+  github-release:
     needs: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Get previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "PREVIOUS_TAG=$(gh release view --json tagName --jq .tagName)" >> "$GITHUB_ENV"
+      # The tool always uses 'v<version>' as the tag of the release. Replace it in the link to the full diff.
+      - name: Create release notes
+        run: |
+          : "${RELEASE_TAG:?is not set}" "${RELEASE_VERSION:?is not set}"
+          npx --yes @bestikk/changelog@1.1.0 notes "$RELEASE_VERSION" \
+            --previous-tag "$PREVIOUS_TAG" \
+            --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/release-notes.md"
+          sed -i "s|\.\.\.v$RELEASE_VERSION)|...$RELEASE_TAG)|" "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          options=()
+          if [[ "$RELEASE_VERSION" == *-* ]]; then
+            options+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" --verify-tag --title "v$RELEASE_VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" "${options[@]}"
+
+  announce:
+    needs: [release, github-release]
     environment: announce
     permissions:
       contents: read

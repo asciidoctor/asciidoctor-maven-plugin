@@ -13,28 +13,30 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
 == Unreleased
 
-Improvements (Site Modules)::
+=== Improvements (Site Modules)
 
   * Add support for thematic breaks (`<hr>`) in asciidoctor-parser-doxia-module (#946)
   * Add borders to tables by default, with support for roles and Asciidoctor attributes in asciidoctor-parser-doxia-module (#947)
 
-Bug Fixes::
+=== Bug Fixes
 
   * Fix concurrency issue (#821)
   * Close Asciidoctor instance and unregister LogHandler after conversion to avoid memory leaks in long-lived JVMs like mvnd (#1116)
   * Fix browser live reload in `asciidoctor:http` by returning the `HEAD` response metadata required for change detection (#1101)
 
-Bug Fixes (Site Modules)::
+=== Bug Fixes (Site Modules)
 
   * Close Asciidoctor instance and unregister LogHandler after parsing each document to avoid memory leaks (#1116)
 
-Build / Infrastructure::
+=== Build / Infrastructure
 
   * Set maven-compiler-plugin 'release' value to Java 11 (#1042)
   * Add Java 25 to CI builds (#1119)
   * Set minimal Maven version to 3.9.11 (#1132)
   * Migrate release process to Sonatype Central Portal (#1146)
   * Announce releases in Zulip from the release workflow (#761)
+  * Create the GitHub release with the notes of the changelog from the release workflow
+  * Update the version in the docs, the README and the changelog from the release workflow
   * Remove coveralls.io configuration and badge (#1051)
   * Group test dependency updates in Dependabot and remove unused `doxia-site-renderer` from asciidoctor-converter-doxia-module (#1164)
   * Group Maven core, Doxia and Plexus dependency updates in Dependabot (#1172)
@@ -44,7 +46,7 @@ Build / Infrastructure::
   * Use the `maven.version` property in the CI builds, and limit Dependabot updates of Maven to the current major version (#1183)
   * Use maven-site-plugin 3.22.0 in the integration tests, and allow Dependabot to update it (#1184)
 
-Documentation::
+=== Documentation
 
   * Fix typos, broken links and options that did not match the code (#1185)
 
