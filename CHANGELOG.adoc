@@ -31,8 +31,8 @@ Bug Fixes (Site Modules)::
 Build / Infrastructure::
 
   * Set maven-compiler-plugin 'release' value to Java 11 (#1042)
-  * Add Java 25 to CI builds
-  * Set minimal Maven version to 3.9.11
+  * Add Java 25 to CI builds (#1119)
+  * Set minimal Maven version to 3.9.11 (#1132)
   * Migrate release process to Sonatype Central Portal (#1146)
   * Announce releases in Zulip from the release workflow (#761)
   * Remove coveralls.io configuration and badge (#1051)
