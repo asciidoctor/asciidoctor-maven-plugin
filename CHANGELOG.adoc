@@ -35,8 +35,8 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Set minimal Maven version to 3.9.11 (#1132)
   * Migrate release process to Sonatype Central Portal (#1146)
   * Announce releases in Zulip from the release workflow (#761)
-  * Create the GitHub release with the notes of the changelog from the release workflow
-  * Update the version in the docs, the README and the changelog from the release workflow
+  * Create the GitHub release with the notes of the changelog from the release workflow (#1189)
+  * Update the version in the docs, the README and the changelog from the release workflow (#1189)
   * Remove coveralls.io configuration and badge (#1051)
   * Group test dependency updates in Dependabot and remove unused `doxia-site-renderer` from asciidoctor-converter-doxia-module (#1164)
   * Group Maven core, Doxia and Plexus dependency updates in Dependabot (#1172)
