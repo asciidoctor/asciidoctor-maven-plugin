@@ -55,7 +55,7 @@ class AsciidoctorHttpHandler implements HttpHandler {
             final URI uri = exchange.getRequestURI();
             final File file = deduceFile(uri.getPath());
 
-            if (!file.isFile() || !isInDirectory(file)) {
+            if (!isInDirectory(file) || !file.isFile()) {
                 // The raw path is percent-encoded, so it cannot add HTML tags to the page.
                 final String body = String.format(NOT_FOUND_PAGE, uri.getRawPath());
                 exchange.getResponseHeaders().set(HEADER_CONTENT_TYPE, HTML_MEDIA_TYPE);
@@ -120,7 +120,7 @@ class AsciidoctorHttpHandler implements HttpHandler {
     }
 
     private static String mediaType(final String name) {
-        if (name.endsWith(".html")) {
+        if (name.endsWith(HTML_EXTENSION)) {
             return HTML_MEDIA_TYPE;
         }
         if (name.endsWith(".js")) {
