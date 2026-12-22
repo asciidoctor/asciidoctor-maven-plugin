@@ -47,8 +47,9 @@ jobs:
           version="$(./mvnw -N -q help:evaluate -Dexpression=project.version -DforceStdout)"
           version="${version%-SNAPSHOT}"
           date="$(date -u +%F)"
+          site_plugin_version="$(./mvnw -N -q help:evaluate -Dexpression=maven-site-plugin.version -DforceStdout)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          .github/scripts/update-docs-version.sh "$version" "$date"
+          .github/scripts/update-docs-version.sh "$version" "$date" "$site_plugin_version"
           git commit -a -m "Update docs and changelog for v$version"
       - name: Publish artifacts
         run: ./mvnw release:prepare release:perform -e -B -Darguments="-Prelease -Dmaven.test.skip"
