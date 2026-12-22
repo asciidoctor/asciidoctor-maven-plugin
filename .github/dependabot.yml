@@ -54,8 +54,9 @@ updates:
       - dependency-name: org.junit:junit-bom
         update-types:
           - "version-update:semver-major"
-      # JRuby 10.1 breaks the ERB templates with AsciidoctorJ 3.x (tilt 2.0.11).
+      # AsciidoctorJ 3.x includes the gem tilt 2.0.11, which fails with the ERB version of JRuby 10.1.2.0 and later
+      # when users set ERB templates. Remove this rule when AsciidoctorJ includes a compatible tilt version.
       # JRuby does not use semver (versions have 4 components), so use a range
       - dependency-name: org.jruby:jruby
         versions:
-          - "[10.1,)"
+          - "[10.1.2,)"

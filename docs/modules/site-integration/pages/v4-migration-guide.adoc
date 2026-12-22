@@ -8,7 +8,8 @@ NOTE: New configuration details are highlighted in *bold*.
 
 == Motivations
 
-The main change in this version is the upgrade to JRuby 10, because JRuby 9.4 gets fewer updates.
+The main change in this version is the upgrade to JRuby 10, because JRuby 9.4 is end-of-life (EOL) for open-source users.
+See the https://www.jruby.org/2026/06/08/jruby-9-4-15-0.html[JRuby 9.4.15.0 release announcement].
 JRuby 10 is compatible with Ruby 3.4, thus it is possible to use recent versions of Ruby gems.
 
 == Changes
@@ -24,9 +25,3 @@ Minimal Java version is 21, because JRuby 10 does not run on earlier versions.
 Minimal JRuby version is 10.0.x.
 
 *If you set the `org.jruby:jruby` dependency directly, remove it or set a 10.0.x version.*
-
-Note these limitations:
-
-* JRuby 10.1.x is not compatible with ERB templates when used with AsciidoctorJ v3.1.0 or lower.
-* Some Ruby gems are not compatible with Ruby 3.4.
-If you use additional gems or AsciidoctorJ modules, like asciidoctorj-pdf or asciidoctorj-diagram, update them to the most recent version.
