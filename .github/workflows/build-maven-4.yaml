@@ -2,13 +2,13 @@ name: Maven 4
 on:
   push:
     branches:
-      - main
+      - v3.3.x
     paths-ignore:
       - '*.adoc'
       - docs/**
   pull_request:
     branches:
-      - main
+      - v3.3.x
     paths-ignore:
       - '*.adoc'
       - docs/**

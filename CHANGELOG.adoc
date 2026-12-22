@@ -13,6 +13,10 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
 == Unreleased
 
+=== Build / Infrastructure
+
+  * Run the CI builds on the v3.3.x branch, and remove the unused Dependabot configuration (#1197)
+
 == v3.3.0 (2026-12-22)
 
 === Improvements (Site Modules)
