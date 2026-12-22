@@ -35,7 +35,7 @@ The rules are:
 
 == Testing
 
-Unit tests are written with https://junit.org/[JUnit 5], https://assertj.github.io/doc/[AssertJ] and https://site.mockito.org/[Mockito].
+Unit tests are written with https://junit.org/[JUnit 6], https://assertj.github.io/doc/[AssertJ] and https://site.mockito.org/[Mockito].
 These will be downloaded by Maven and the tests can be run from your IDE without any additional setup.
 Tests are run simply by:
 

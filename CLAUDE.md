@@ -24,6 +24,11 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 - Maven 3.10.3, the same version as `.mvn/wrapper/maven-wrapper.properties`.
 - Maven 4.0.0-rc-7, the same version as `maven4.version` in `pom.xml`.
 
+### Libraries
+
+- JUnit: the `main` branch uses the latest stable JUnit version. Do not use milestone or release candidate versions.
+- AssertJ: use AssertJ for all assertions. Do not use other assertion libraries, for example Hamcrest or the JUnit assertions (`org.junit.jupiter.api.Assertions`).
+
 ### Run the tests
 
 A full and complete test run must include both Maven 3 and Maven 4.
