@@ -40,7 +40,8 @@ jobs:
         run: echo -e "${{ env.GPG_PRIVATE_KEY }}" | gpg --import --batch
       - name: Build artifacts
         run: ./mvnw clean verify -e -B -Prelease -Dmaven.test.skip
-      # 'release:prepare' pushes this commit together with its own commits
+      # We don't use '@bestikk/changelog' to update CHANGELOG, we don't want to expose
+      # GPG key and the Central tokens to it.
       - name: Update docs and changelog
         id: docs
         run: |
@@ -67,6 +68,9 @@ jobs:
             echo "Check the deployment status at https://central.sonatype.com/publishing/deployments"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+  # A separate job, for two reasons:
+  # - Avoid '@bestikk/changelog' access to the release secrets. Its npm code gets only the GITHUB_TOKEN.
+  # - If the job fails after the artifacts are published, we can run it again alone.
   github-release:
     needs: release
     permissions:
