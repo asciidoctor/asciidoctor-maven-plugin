@@ -27,7 +27,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 ### Libraries
 
 - JUnit: the `main` branch uses the latest stable JUnit version. Do not use milestone or release candidate versions.
-- AssertJ: use AssertJ for all assertions. Do not use the JUnit assertions (`org.junit.jupiter.api.Assertions`).
+- AssertJ: use AssertJ for all assertions. Do not use other assertion libraries, for example Hamcrest or the JUnit assertions (`org.junit.jupiter.api.Assertions`).
 
 ### Run the tests
 
