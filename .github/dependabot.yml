@@ -56,3 +56,58 @@ updates:
       - dependency-name: org.jruby:jruby
         versions:
           - "[10.1.2,)"
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "(v3.3.x)"
+    target-branch: "v3.3.x"
+    groups:
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+      test-dependencies:
+        patterns:
+          - "org.junit:*"
+          - "org.junit.jupiter:*"
+          - "org.assertj:*"
+          - "org.mockito:*"
+          - "org.projectlombok:*"
+          - "com.microsoft.playwright:*"
+      maven-components:
+        patterns:
+          - "org.apache.maven:*"
+          - "org.apache.maven.doxia:*"
+          - "org.codehaus.plexus:*"
+    ignore:
+      # Keep 'maven.version' and the Maven wrapper in current Maven major version
+      - dependency-name: org.apache.maven:*
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: org.codehaus.plexus:plexus-utils
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: org.glassfish.jaxb:jaxb-runtime
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      - dependency-name: jakarta.xml.bind:jakarta.xml.bind-api
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+      # v3.3.x supports Java 11, and JUnit 6 requires Java 17
+      - dependency-name: org.junit:junit-bom
+        update-types:
+          - "version-update:semver-major"
+      # Keep AsciidoctorJ in the current major version
+      - dependency-name: org.asciidoctor:asciidoctorj
+        update-types:
+          - "version-update:semver-major"
+      # JRuby 10 requires Java 21. JRuby does not use semver (versions have 4 components), so use a range
+      - dependency-name: org.jruby:jruby
+        versions:
+          - "[10,)"
