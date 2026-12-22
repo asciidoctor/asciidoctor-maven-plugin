@@ -3,7 +3,22 @@
 Here is the list of supported versions alongside the required {uri-maven-site-plugin}[Maven Site Plugin] version.
 Release candidate releases are not accounted.
 
-== Versions
+== Java compatible versions
+
+|===
+|Asciidoctor Doxia Module | Minimal Java version | JRuby
+
+|v4.0.x
+|21
+|v10.0.x
+
+|v3.x.x
+|11
+|v9.4.x
+
+|===
+
+== Maven Site Plugin compatible versions
 
 Versions not listed below are not supported, please consider upgrading.
 
@@ -14,7 +29,11 @@ Versions not listed below are not supported, please consider upgrading.
 |v3.10.x ~ v3.12.x
 |Yes
 
-|v3.1.x ~ v3.2.x
+|v3.1.x ~ v3.3.x
+|v3.20.x ~ v3.22.x
+|Yes
+
+|v4.0.x
 |v3.20.x ~ v3.22.x
 |Yes
 

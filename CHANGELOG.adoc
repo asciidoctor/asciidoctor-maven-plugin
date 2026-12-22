@@ -13,6 +13,19 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
 == Unreleased
 
+=== Breaking changes
+
+  * Set Java 21 as minimal version (remove Java 11 and Java 17 support) (#1163)
+  * Set JRuby 10 as minimal version, and bump JRuby to v10.0.8.1 (#1163)
+
+=== Build / Infrastructure
+
+  * Remove Java 11 and Java 17 from the CI builds, and use Java 21 for the releases (#1163)
+
+=== Documentation
+
+  * Add migration guides for v4.x.x and add the Java and JRuby versions to the compatibility matrices (#1163)
+
 == v3.3.0 (2026-12-22)
 
 === Improvements (Site Modules)

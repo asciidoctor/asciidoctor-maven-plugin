@@ -42,7 +42,6 @@ jobs:
           - windows-latest
           - macos-latest
         java:
-          - 17
           - 21
           - 25
         maven:

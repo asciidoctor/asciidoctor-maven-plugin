@@ -16,7 +16,7 @@ There are multiple ways where you can help:
 Developer setup for hacking on this project isn't very difficult.
 The requirements are very small:
 
-* Java 11 or higher
+* Java 21 or higher
 * Maven 3.9.11 or higher (or use the included Maven Wrapper, `./mvnw`)
 
 Everything else will be brought in by Maven.

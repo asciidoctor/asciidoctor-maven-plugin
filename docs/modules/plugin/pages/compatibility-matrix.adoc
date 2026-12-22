@@ -11,6 +11,21 @@ That is:
 
 * Maven v3.9.11 and higher
 
+== Java compatible versions
+
+|===
+|Asciidoctor Maven Plugin | Minimal Java version | JRuby
+
+|v4.0.x
+|21
+|v10.1.x
+
+|v3.x.x
+|11
+|v9.4.x
+
+|===
+
 == AsciidoctorJ compatible versions
 
 Versions not listed below are not supported, please consider upgrading.
@@ -18,7 +33,11 @@ Versions not listed below are not supported, please consider upgrading.
 |===
 |Asciidoctor Maven Plugin | AsciidoctorJ | Supported
 
-|v3.1.x ~ v3.2.x
+|v4.0.x
+|v2.x.x, v3.x.x
+|Yes
+
+|v3.1.x ~ v3.3.x
 |v2.x.x, v3.x.x
 |Yes
 
