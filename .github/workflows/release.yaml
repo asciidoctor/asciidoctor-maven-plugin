@@ -93,6 +93,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "PREVIOUS_TAG=$(gh release view --json tagName --jq .tagName)" >> "$GITHUB_ENV"
+      - name: Get main versions
+        run: |
+          get_property() {
+            ./mvnw -N -q help:evaluate -Dexpression="$1" -DforceStdout
+          }
+          asciidoctorj_version="$(get_property asciidoctorj.version)"
+          jruby_version="$(get_property jruby.version)"
+          site_plugin_version="$(get_property maven-site-plugin.version)"
+          {
+            echo "## Versions"
+            echo
+            echo "This release uses the following versions by default:"
+            echo
+            echo "* AsciidoctorJ: $asciidoctorj_version"
+            echo "* JRuby: $jruby_version"
+            echo "* maven-site-plugin (site modules): $site_plugin_version"
+            echo
+          } > "$RUNNER_TEMP/versions.md"
       # The tool always uses 'v<version>' as the tag of the release. Replace it in the link to the full diff.
       - name: Create release notes
         run: |
@@ -101,7 +119,7 @@ jobs:
             --previous-tag "$PREVIOUS_TAG" \
             --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/release-notes.md"
           sed -i "s|\.\.\.v$RELEASE_VERSION)|...$RELEASE_TAG)|" "$RUNNER_TEMP/release-notes.md"
-          cat "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/versions.md" "$RUNNER_TEMP/release-notes.md" | tee "$RUNNER_TEMP/full-release-notes.md"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -111,7 +129,7 @@ jobs:
             options+=(--prerelease)
           fi
           gh release create "$RELEASE_TAG" --verify-tag --title "v$RELEASE_VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" "${options[@]}"
+            --notes-file "$RUNNER_TEMP/full-release-notes.md" "${options[@]}"
 
   announce:
     needs: [release, github-release]
