@@ -4,7 +4,7 @@
 
     <groupId>org.asciidoctor</groupId>
     <artifactId>asciidoctor-maven-tools</artifactId>
-    <version>3.3.0-SNAPSHOT</version>
+    <version>3.3.0</version>
     <packaging>pom</packaging>
 
     <name>Asciidoctor Maven Tools</name>
@@ -59,7 +59,8 @@
         <url>scm:git:https://github.com/asciidoctor/asciidoctor-maven-plugin.git</url>
         <connection>scm:git:https://github.com/asciidoctor/asciidoctor-maven-plugin.git</connection>
         <developerConnection>scm:git:https://github.com/asciidoctor/asciidoctor-maven-plugin.git</developerConnection>
-    </scm>
+      <tag>asciidoctor-maven-tools-3.3.0</tag>
+  </scm>
 
     <issueManagement>
         <url>https://github.com/asciidoctor/asciidoctor-maven-plugin/issues</url>
