@@ -3,6 +3,7 @@ package org.asciidoctor.maven;
 import javax.inject.Inject;
 import java.io.File;
 import java.io.FileFilter;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
@@ -116,7 +117,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         final FileAlterationMonitor fileAlterationMonitor = new FileAlterationMonitor(interval);
 
         { // sources monitor
-            final FileAlterationObserver observer = new FileAlterationObserver(sourceDirectory, buildSourcesFileFilter());
+            final FileAlterationObserver observer = createObserver(sourceDirectory, buildSourcesFileFilter());
             final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
 
             observer.addListener(listener);
@@ -125,7 +126,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
         { // included-sources monitor
             if (isNotBlank(refreshOn)) {
-                final FileAlterationObserver observer = new FileAlterationObserver(sourceDirectory, new RegexFileFilter(refreshOn));
+                final FileAlterationObserver observer = createObserver(sourceDirectory, new RegexFileFilter(refreshOn));
                 final FileAlterationListener listener = new AdditionalSourceFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
 
                 observer.addListener(listener);
@@ -134,7 +135,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         }
 
         { // resources monitor
-            final FileAlterationObserver observer = new FileAlterationObserver(sourceDirectory, buildResourcesFileFilter());
+            final FileAlterationObserver observer = createObserver(sourceDirectory, buildResourcesFileFilter());
             final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
 
             observer.addListener(listener);
@@ -149,6 +150,17 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
             } catch (final Exception e) {
                 throw new MojoExecutionException(e.getMessage(), e);
             }
+        }
+    }
+
+    private FileAlterationObserver createObserver(File directory, FileFilter fileFilter) throws MojoExecutionException {
+        try {
+            return FileAlterationObserver.builder()
+                    .setFile(directory)
+                    .setFileFilter(fileFilter)
+                    .get();
+        } catch (IOException e) {
+            throw new MojoExecutionException(e.getMessage(), e);
         }
     }
 
