@@ -37,6 +37,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Announce releases in Zulip from the release workflow (#761)
   * Create the GitHub release with the notes of the changelog from the release workflow (#1189)
   * Update the version in the docs, the README and the changelog from the release workflow (#1189)
+  * Add a script to check that the project is ready for a release (#1189)
   * Remove coveralls.io configuration and badge (#1051)
   * Group test dependency updates in Dependabot and remove unused `doxia-site-renderer` from asciidoctor-converter-doxia-module (#1164)
   * Group Maven core, Doxia and Plexus dependency updates in Dependabot (#1172)
