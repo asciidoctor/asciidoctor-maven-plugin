@@ -24,7 +24,7 @@ set -euo pipefail
 ZULIP_URL="https://asciidoctor.zulipchat.com/api/v1/messages"
 REPOSITORY_URL="https://github.com/asciidoctor/asciidoctor-maven-plugin"
 
-TOPIC=""
+TOPIC="releases"
 CONTENT=""
 
 is_final_version() {
@@ -32,7 +32,6 @@ is_final_version() {
 }
 
 build_message() {
-  TOPIC="asciidoctor-maven-plugin $RELEASE_VERSION"
   CONTENT="Asciidoctor Maven Tools v$RELEASE_VERSION is released 🎉
 Release notes: $REPOSITORY_URL/releases/tag/$RELEASE_TAG"
 }
