@@ -132,8 +132,10 @@ You can find examples ready to copy-paste in the {uri-examples}[Asciidoctor Mave
 // 1-year-old versions + most recent minor
 asciidoctor-maven-plugin supports Maven 3.9.11 and higher.
 
-* Version 3.x.x: current development branch.
+* Version 4.x.x: current development branch.
+Requires Java 21 or higher.
 New features and fixes will be added as minor/patch releases.
+* Version 3.x.x: use this version if you must use Java 11 or Java 17.
 
 == Contributing
 

@@ -43,8 +43,6 @@ jobs:
           - windows-latest
           - macos-latest
         java:
-          - 11
-          - 17
           - 21
           - 25
         # Support 1-year-old version + latest version ('maven.version' in pom.xml, updated by Dependabot)
@@ -70,7 +68,7 @@ jobs:
         os:
           - ubuntu-latest
         java:
-          - 11
+          - 21
         maven:
           - 3.9.11
     runs-on: ${{ matrix.os }}
@@ -114,7 +112,7 @@ jobs:
         os:
           - ubuntu-latest
         java:
-          - 11
+          - 21
         maven:
           - 3.9.11
     runs-on: ${{ matrix.os }}

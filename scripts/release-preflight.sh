@@ -21,7 +21,7 @@
 #   GPG_KEYNAME                       checks the public key in the keyservers
 #   GPG_PASSPHRASE, GPG_PRIVATE_KEY   check the signature (also need GPG_KEYNAME)
 #
-# Requirements: gh (with admin access to the repository), git, curl, jq, gpg, Java 11.
+# Requirements: gh (with admin access to the repository), git, curl, jq, gpg, Java 21.
 
 set -euo pipefail
 
@@ -292,14 +292,14 @@ check_credentials() {
   check_signature
 }
 
-is_java_11() {
-  "$1/bin/java" -version 2>&1 | grep -q 'version "11\.'
+is_java_21() {
+  "$1/bin/java" -version 2>&1 | grep -q 'version "21\.'
 }
 
-find_java_11() {
+find_java_21() {
   local candidate
-  for candidate in "${JAVA_HOME:-}" "${SDKMAN_DIR:-$HOME/.sdkman}"/candidates/java/11.*; do
-    if [[ -x "$candidate/bin/java" ]] && is_java_11 "$candidate"; then
+  for candidate in "${JAVA_HOME:-}" "${SDKMAN_DIR:-$HOME/.sdkman}"/candidates/java/21.*; do
+    if [[ -x "$candidate/bin/java" ]] && is_java_21 "$candidate"; then
       echo "$candidate"
       return
     fi
@@ -311,8 +311,8 @@ find_java_11() {
 check_dry_run() {
   local java_home log="$WORK_DIR/dry-run.log" artifact classifier missing=0
 
-  java_home="$(find_java_11)" || {
-    fail "dry run: Java 11 is not available. Run 'sdk install java' with an 11 version"
+  java_home="$(find_java_21)" || {
+    fail "dry run: Java 21 is not available. Run 'sdk install java' with a 21 version"
     return
   }
   if ! (cd "$CHECKOUT" && JAVA_HOME="$java_home" ./mvnw -B -e -ntp release:prepare -DdryRun=true \

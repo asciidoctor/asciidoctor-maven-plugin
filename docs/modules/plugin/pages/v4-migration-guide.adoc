@@ -1,0 +1,34 @@
+= Maven Plugin 4.x.x Migration Guide
+:navtitle: 4.x.x Migration Guide
+
+The `asciidoctor-maven-plugin` 4.0.0 introduces some breaking changes.
+This guide will provide the steps required to update a project currently using 3.x.x version.
+
+NOTE: New configuration details are highlighted in *bold*.
+
+== Motivations
+
+The main change in this version is the upgrade to JRuby 10, because JRuby 9.4 gets fewer updates.
+JRuby 10 is compatible with Ruby 3.4, thus it is possible to use recent versions of Ruby gems.
+
+Users of the site modules see xref:site-integration:v4-migration-guide.adoc[v4 migration guide for site modules].
+
+== Changes
+
+=== Minimal Java version
+
+Minimal Java version is 21, because JRuby 10 does not run on earlier versions.
+
+*If you must use Java 11 or Java 17, continue to use the 3.x.x versions.*
+
+=== Minimal JRuby version
+
+Minimal JRuby version is 10.0.x.
+
+*If you set the `org.jruby:jruby` dependency directly, remove it or set a 10.0.x version.*
+
+Note these limitations:
+
+* JRuby 10.1.x is not compatible with ERB templates when used with AsciidoctorJ v3.1.0 or lower.
+* Some Ruby gems are not compatible with Ruby 3.4.
+If you use additional gems or AsciidoctorJ modules, like asciidoctorj-pdf or asciidoctorj-diagram, update them to the most recent version.

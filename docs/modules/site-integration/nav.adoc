@@ -7,3 +7,4 @@
 *** xref:compatibility-matrix.adoc[]
 ** Help & Guides
 *** xref:v3-migration-guide.adoc[]
+*** xref:v4-migration-guide.adoc[]

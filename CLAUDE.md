@@ -20,7 +20,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 ### Requirements
 
 - SDKMAN, to select the Maven version.
-- Java 17 or later. Maven 4 does not run on earlier versions.
+- Java 21 or later. JRuby 10 does not run on earlier versions.
 - Maven 3.10.3, the same version as `.mvn/wrapper/maven-wrapper.properties`.
 - Maven 4.0.0-rc-7, the same version as `maven4.version` in `pom.xml`.
 
