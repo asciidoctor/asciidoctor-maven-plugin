@@ -21,6 +21,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 === Build / Infrastructure
 
   * Remove Java 11 and Java 17 from the CI builds, and use Java 21 for the releases (#1163)
+  * Upgrade JUnit to version 6 (#1180)
   * Add Dependabot updates for the v3.3.x branch, and allow JUnit 6 in main (#1196)
 
 === Documentation
