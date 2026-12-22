@@ -13,6 +13,8 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
 == Unreleased
 
+== v3.3.0 (2026-12-22)
+
 === Improvements (Site Modules)
 
   * Add support for thematic breaks (`<hr>`) in asciidoctor-parser-doxia-module (#946)
