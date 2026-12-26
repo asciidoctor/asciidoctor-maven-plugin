@@ -3,6 +3,7 @@ package org.asciidoctor.maven.http;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,7 +57,7 @@ public class AsciidoctorHttpServer {
      */
     public AsciidoctorHttpServer start() {
         try {
-            server = HttpServer.create(new InetSocketAddress(port), 0);
+            server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
         } catch (final IOException e) {
             logger.error("Can't start HTTP server");
             throw new UncheckedIOException("Can't start HTTP server on port " + port, e);

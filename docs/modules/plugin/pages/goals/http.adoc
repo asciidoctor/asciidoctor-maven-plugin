@@ -50,6 +50,9 @@ This goal shares the following features (and limitations) with xref:goals/auto-r
 * To take full advantage of all configuration options, the goal must be explicitly configured in the _pom.xml_ (see xref:goals/auto-refresh.adoc#auto-refresh-goal-config-note[setup note]).
 * When a `failIf` condition is met, the errors are reported but the server continues running.
 
+NOTE: Since v4.0.0, the server accepts only connections from the same computer.
+It is not possible to open the preview from other devices in the network.
+
 == Configuration
 
 This goal inherits the same parameters as xref:goals/process-asciidoc.adoc[process-asciidoc] and xref:goals/auto-refresh.adoc[auto-refresh] goals and adds:

@@ -1,17 +1,22 @@
 package org.asciidoctor.maven.http;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.BindException;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import lombok.SneakyThrows;
@@ -28,6 +33,7 @@ import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
 class AsciidoctorHttpServerTest {
 
@@ -249,7 +255,7 @@ class AsciidoctorHttpServerTest {
         // given
         final File outputDir = newOutputTestDirectory();
 
-        try (ServerSocket socket = new ServerSocket(0)) {
+        try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
             final AsciidoctorHttpServer server =
                     new AsciidoctorHttpServer(Mockito.mock(Log.class), socket.getLocalPort(), outputDir, "index");
 
@@ -396,6 +402,42 @@ class AsciidoctorHttpServerTest {
 
         // cleanup
         server.stop();
+    }
+
+    @Test
+    void should_not_respond_on_network_addresses() {
+        // given
+        final Optional<String> networkAddress = findNetworkAddress();
+        assumeThat(networkAddress).isPresent();
+
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "styles.css", "almost-a-css {}");
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        final HttpResponse localResponse = doHttpGet("http://localhost:" + port + "/styles.css");
+        final HttpResponse networkResponse = doHttpGet("http://" + networkAddress.get() + ":" + port + "/styles.css");
+        server.stop();
+
+        // then
+        assertThat(localResponse.getStatus())
+                .isEqualTo(HTTP_OK);
+        // A firewall can cause a timeout, not a refused connection.
+        assertThat(networkResponse.getError())
+                .isInstanceOf(IOException.class);
+    }
+
+    @SneakyThrows
+    private Optional<String> findNetworkAddress() {
+        return NetworkInterface.networkInterfaces()
+                .flatMap(NetworkInterface::inetAddresses)
+                .filter(address -> address instanceof Inet4Address && !address.isLoopbackAddress())
+                .map(InetAddress::getHostAddress)
+                .findFirst();
     }
 
     @SneakyThrows
