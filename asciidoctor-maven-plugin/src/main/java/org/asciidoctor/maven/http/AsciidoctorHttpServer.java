@@ -17,7 +17,6 @@ import org.apache.maven.plugin.logging.Log;
 public class AsciidoctorHttpServer {
 
     private static final String HOST = "localhost";
-    private static final int THREAD_NUMBER = 3;
     private static final String THREAD_PREFIX = "asciidoctor-thread-";
 
     private final Log logger;
@@ -57,7 +56,7 @@ public class AsciidoctorHttpServer {
         }
 
         final AtomicInteger threadId = new AtomicInteger(1);
-        executor = Executors.newFixedThreadPool(THREAD_NUMBER,
+        executor = Executors.newCachedThreadPool(
                 runnable -> new Thread(runnable, THREAD_PREFIX + threadId.getAndIncrement()));
         server.setExecutor(executor);
         server.createContext("/", new AsciidoctorHttpHandler(workDir, defaultPage));

@@ -7,8 +7,11 @@ import java.net.BindException;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import lombok.SneakyThrows;
@@ -27,6 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AsciidoctorHttpServerTest {
+
+    private static final int TIMEOUT_MILLIS = 5_000;
 
     @Test
     void should_start_and_stop_server() {
@@ -330,6 +335,47 @@ class AsciidoctorHttpServerTest {
         server.stop();
     }
 
+    @Test
+    @SneakyThrows
+    void should_respond_when_other_clients_are_stalled() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "styles.css", "almost-a-css {}");
+        final int stalledClients = Runtime.getRuntime().availableProcessors() * 2 + 10;
+        final List<Socket> sockets = new ArrayList<>();
+
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        try {
+            for (int i = 0; i < stalledClients; i++) {
+                final Socket socket = new Socket("localhost", port);
+                sockets.add(socket);
+                // The request has no end of headers, thus the server waits for more data.
+                socket.getOutputStream().write("GET /styles.css HTTP/1.1\r\n".getBytes(StandardCharsets.US_ASCII));
+            }
+
+            // when
+            final HttpResponse response = doHttpGet("http://localhost:" + port + "/styles.css");
+
+            // then
+            assertThat(response.getError())
+                    .isNull();
+            assertThat(response.getStatus())
+                    .isEqualTo(HTTP_OK);
+            assertThat(response.getContent())
+                    .isEqualTo("almost-a-css {}");
+        } finally {
+            // cleanup
+            for (Socket socket : sockets) {
+                socket.close();
+            }
+            server.stop();
+        }
+    }
+
     @SneakyThrows
     private int randomPort() {
         try (ServerSocket socket = new ServerSocket(0)) {
@@ -354,6 +400,8 @@ class AsciidoctorHttpServerTest {
         try {
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setRequestMethod(method);
+            connection.setConnectTimeout(TIMEOUT_MILLIS);
+            connection.setReadTimeout(TIMEOUT_MILLIS);
             connection.connect();
             int status = connection.getResponseCode();
 
