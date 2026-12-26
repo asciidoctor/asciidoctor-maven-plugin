@@ -18,6 +18,13 @@ public class AsciidoctorHttpServer {
 
     private static final String HOST = "localhost";
     private static final String THREAD_PREFIX = "asciidoctor-thread-";
+    private static final String NO_DELAY_PROPERTY = "sun.net.httpserver.nodelay";
+
+    static {
+        if (System.getProperty(NO_DELAY_PROPERTY) == null) {
+            System.setProperty(NO_DELAY_PROPERTY, "true");
+        }
+    }
 
     private final Log logger;
     private final int port;
