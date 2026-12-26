@@ -17,6 +17,12 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
   * Set Java 21 as minimal version (remove Java 11 and Java 17 support) (#1163)
   * Set JRuby 10 as minimal version, and bump JRuby to v10.0.8.1 (#1163)
+  * Replace Netty with the JDK built-in HTTP server in the `http` goal, and remove the `netty-codec-http` dependency (#1161)
+  * Accept only local connections in the `http` goal (#1161)
+
+=== Improvements
+
+  * Load the `live.js` script with HTTPS in the `http` goal (#1161)
 
 === Build / Infrastructure
 

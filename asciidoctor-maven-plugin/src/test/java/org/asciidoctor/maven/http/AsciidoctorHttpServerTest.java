@@ -1,12 +1,22 @@
 package org.asciidoctor.maven.http;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.net.BindException;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import lombok.SneakyThrows;
@@ -16,14 +26,18 @@ import org.apache.maven.plugin.logging.Log;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import static io.netty.handler.codec.http.HttpResponseStatus.METHOD_NOT_ALLOWED;
-import static io.netty.handler.codec.http.HttpResponseStatus.NOT_FOUND;
-import static io.netty.handler.codec.http.HttpResponseStatus.OK;
+import static java.net.HttpURLConnection.HTTP_BAD_METHOD;
+import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
+import static java.net.HttpURLConnection.HTTP_OK;
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
 class AsciidoctorHttpServerTest {
+
+    private static final int TIMEOUT_MILLIS = 5_000;
 
     @Test
     void should_start_and_stop_server() {
@@ -87,9 +101,9 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(METHOD_NOT_ALLOWED.code());
+                .isEqualTo(HTTP_BAD_METHOD);
         assertThat(response.getMessage())
-                .isEqualTo(METHOD_NOT_ALLOWED.reasonPhrase());
+                .isEqualTo("Method Not Allowed");
 
         // cleanup
         server.stop();
@@ -114,9 +128,9 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(OK.code());
+                .isEqualTo(HTTP_OK);
         assertThat(response.getMessage())
-                .isEqualTo(OK.reasonPhrase());
+                .isEqualTo("OK");
         assertThat(response.getLastModified())
                 .isEqualTo(getResponse.getLastModified())
                 .isNotBlank();
@@ -143,9 +157,9 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(NOT_FOUND.code());
+                .isEqualTo(HTTP_NOT_FOUND);
         assertThat(response.getMessage())
-                .isEqualTo(NOT_FOUND.reasonPhrase());
+                .isEqualTo("Not Found");
 
         // cleanup
         server.stop();
@@ -169,11 +183,11 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(OK.code());
+                .isEqualTo(HTTP_OK);
         assertThat(response.getMessage())
-                .isEqualTo(OK.reasonPhrase());
+                .isEqualTo("OK");
         assertThat(response.getContent())
-                .isEqualTo("<body>Test HTML<script src=\"http://livejs.com/live.js#html\"></script></body>");
+                .isEqualTo("<body>Test HTML<script src=\"https://livejs.com/live.js#html\"></script></body>");
 
         // cleanup
         server.stop();
@@ -197,9 +211,9 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(OK.code());
+                .isEqualTo(HTTP_OK);
         assertThat(response.getMessage())
-                .isEqualTo(OK.reasonPhrase());
+                .isEqualTo("OK");
         assertThat(response.getContent())
                 .isEqualTo(testContent);
 
@@ -225,14 +239,205 @@ class AsciidoctorHttpServerTest {
 
         // then
         assertThat(response.getStatus())
-                .isEqualTo(OK.code());
+                .isEqualTo(HTTP_OK);
         assertThat(response.getMessage())
-                .isEqualTo(OK.reasonPhrase());
+                .isEqualTo("OK");
         assertThat(response.getContent())
                 .isEqualTo("Test content");
 
         // cleanup
         server.stop();
+    }
+
+    @Test
+    @SneakyThrows
+    void should_fail_when_port_is_in_use() {
+        // given
+        final File outputDir = newOutputTestDirectory();
+
+        try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
+            final AsciidoctorHttpServer server =
+                    new AsciidoctorHttpServer(Mockito.mock(Log.class), socket.getLocalPort(), outputDir, "index");
+
+            // when / then
+            assertThatThrownBy(server::start)
+                    .isInstanceOf(UncheckedIOException.class)
+                    .hasCauseInstanceOf(BindException.class);
+        }
+    }
+
+    @Test
+    void should_return_200_when_resource_is_empty() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "empty.css", "");
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        final HttpResponse response = doHttpGet("http://localhost:" + port + "/empty.css");
+
+        // then
+        assertThat(response.getStatus())
+                .isEqualTo(HTTP_OK);
+        assertThat(response.getContent())
+                .isEmpty();
+
+        // cleanup
+        server.stop();
+    }
+
+    @Test
+    void should_return_resource_when_url_has_encoded_characters_and_query() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "my styles.css", "almost-a-css {}");
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        final HttpResponse response = doHttpGet("http://localhost:" + port + "/my%20styles.css?v=1.0");
+
+        // then
+        assertThat(response.getStatus())
+                .isEqualTo(HTTP_OK);
+        assertThat(response.getContent())
+                .isEqualTo("almost-a-css {}");
+
+        // cleanup
+        server.stop();
+    }
+
+    @Test
+    void should_return_404_when_resource_is_outside_of_the_working_directory() {
+        // given
+        int port = randomPort();
+        final File parentDir = newOutputTestDirectory();
+        final File outputDir = new File(parentDir, "output");
+        outputDir.mkdirs();
+        createFileWithContent(parentDir, "private.css", "almost-a-css {}");
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        final HttpResponse response = doHttpGet("http://localhost:" + port + "/../private.css");
+        final HttpResponse encodedResponse = doHttpGet("http://localhost:" + port + "/%2e%2e/private.css");
+
+        // then
+        assertThat(response)
+                .isEqualTo(HttpResponse.notFound());
+        assertThat(encodedResponse)
+                .isEqualTo(HttpResponse.notFound());
+
+        // cleanup
+        server.stop();
+    }
+
+    @Test
+    @SneakyThrows
+    void should_respond_when_other_clients_are_stalled() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "styles.css", "almost-a-css {}");
+        final int stalledClients = Runtime.getRuntime().availableProcessors() * 2 + 10;
+        final List<Socket> sockets = new ArrayList<>();
+
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        try {
+            for (int i = 0; i < stalledClients; i++) {
+                final Socket socket = new Socket("localhost", port);
+                sockets.add(socket);
+                // The request has no end of headers, thus the server waits for more data.
+                socket.getOutputStream().write("GET /styles.css HTTP/1.1\r\n".getBytes(StandardCharsets.US_ASCII));
+            }
+
+            // when
+            final HttpResponse response = doHttpGet("http://localhost:" + port + "/styles.css");
+
+            // then
+            assertThat(response.getError())
+                    .isNull();
+            assertThat(response.getStatus())
+                    .isEqualTo(HTTP_OK);
+            assertThat(response.getContent())
+                    .isEqualTo("almost-a-css {}");
+        } finally {
+            // cleanup
+            for (Socket socket : sockets) {
+                socket.close();
+            }
+            server.stop();
+        }
+    }
+
+    @Test
+    void should_return_404_when_path_is_invalid() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        // No platform accepts the NUL character in a path.
+        final HttpResponse response = doHttpGet("http://localhost:" + port + "/%00.html");
+
+        // then
+        assertThat(response)
+                .isEqualTo(HttpResponse.notFound());
+
+        // cleanup
+        server.stop();
+    }
+
+    @Test
+    void should_not_respond_on_network_addresses() {
+        // given
+        final Optional<String> networkAddress = findNetworkAddress();
+        assumeThat(networkAddress).isPresent();
+
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+        createFileWithContent(outputDir, "styles.css", "almost-a-css {}");
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        final HttpResponse localResponse = doHttpGet("http://localhost:" + port + "/styles.css");
+        final HttpResponse networkResponse = doHttpGet("http://" + networkAddress.get() + ":" + port + "/styles.css");
+        server.stop();
+
+        // then
+        assertThat(localResponse.getStatus())
+                .isEqualTo(HTTP_OK);
+        // A firewall can cause a timeout, not a refused connection.
+        assertThat(networkResponse.getError())
+                .isInstanceOf(IOException.class);
+    }
+
+    @SneakyThrows
+    private Optional<String> findNetworkAddress() {
+        return NetworkInterface.networkInterfaces()
+                .flatMap(NetworkInterface::inetAddresses)
+                .filter(address -> address instanceof Inet4Address && !address.isLoopbackAddress())
+                .map(InetAddress::getHostAddress)
+                .findFirst();
     }
 
     @SneakyThrows
@@ -259,6 +464,8 @@ class AsciidoctorHttpServerTest {
         try {
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setRequestMethod(method);
+            connection.setConnectTimeout(TIMEOUT_MILLIS);
+            connection.setReadTimeout(TIMEOUT_MILLIS);
             connection.connect();
             int status = connection.getResponseCode();
 
@@ -269,12 +476,13 @@ class AsciidoctorHttpServerTest {
             InputStream is = (status >= 200 && status < 206)
                     ? connection.getInputStream()
                     : connection.getErrorStream();
+            // getErrorStream returns null when the error response has no body
             return HttpResponse.successful(
                     status,
                     connection.getResponseMessage(),
                     connection.getContentType(),
                     connection.getHeaderField("Last-Modified"),
-                    IOUtils.toString(is, StandardCharsets.UTF_8));
+                    is == null ? "" : IOUtils.toString(is, StandardCharsets.UTF_8));
         } catch (Exception e) {
             return HttpResponse.withError(e);
         }
@@ -299,7 +507,7 @@ class AsciidoctorHttpServerTest {
         }
 
         static HttpResponse notFound() {
-            return successful(NOT_FOUND.code(), "Not Found", null, null, null);
+            return successful(HTTP_NOT_FOUND, "Not Found", null, null, null);
         }
     }
 }
