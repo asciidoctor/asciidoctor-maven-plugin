@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -112,7 +113,11 @@ class AsciidoctorHttpHandler implements HttpHandler {
 
     private boolean isInDirectory(final File file) {
         final Path root = directory.toPath().toAbsolutePath().normalize();
-        return file.toPath().toAbsolutePath().normalize().startsWith(root);
+        try {
+            return file.toPath().toAbsolutePath().normalize().startsWith(root);
+        } catch (final InvalidPathException e) {
+            return false;
+        }
     }
 
     private static String addDefaultExtension(String path) {

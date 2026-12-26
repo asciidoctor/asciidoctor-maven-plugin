@@ -376,6 +376,28 @@ class AsciidoctorHttpServerTest {
         }
     }
 
+    @Test
+    void should_return_404_when_path_is_invalid() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+
+        // No platform accepts the NUL character in a path.
+        final HttpResponse response = doHttpGet("http://localhost:" + port + "/%00.html");
+
+        // then
+        assertThat(response)
+                .isEqualTo(HttpResponse.notFound());
+
+        // cleanup
+        server.stop();
+    }
+
     @SneakyThrows
     private int randomPort() {
         try (ServerSocket socket = new ServerSocket(0)) {
