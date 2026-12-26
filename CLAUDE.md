@@ -15,6 +15,10 @@ To add the `upstream` remote, run:
 git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 ```
 
+## Design principles
+
+- Minimize third-party dependencies. Use the JDK or the current dependencies of the project when possible.
+
 ## Tests
 
 ### Requirements
