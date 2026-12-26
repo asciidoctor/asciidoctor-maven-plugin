@@ -70,6 +70,37 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
     }
 
     @Test
+    void should_not_copy_default_excluded_files_when_match_resource_includes() {
+        // given
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+
+        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
+        final Log logSpy = Mockito.spy(Log.class);
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
+                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
+
+        final Resource resource = new Resource();
+        resource.setDirectory(srcDir.getAbsolutePath());
+        resource.setIncludes(List.of("**/*.jpg"));
+
+        mojo.setBackend("html5");
+        mojo.setSourceDirectory(srcDir);
+        mojo.setOutputDirectory(outputDir);
+        mojo.setResources(List.of(resource));
+
+        // when
+        final File validFile = createFileWithContent(srcDir, "file.jpg");
+        final File internalFile = createFileWithContent(new File(srcDir, "_internal"), "internal.jpg");
+
+        listenerAdaptor.processFile(validFile, "update");
+        listenerAdaptor.processFile(internalFile, "update");
+
+        // then
+        assertThat(outputDir.list()).containsExactly(validFile.getName());
+    }
+
+    @Test
     void should_not_copy_files_when_match_resource_excludes() {
         // given
         final File srcDir = newOutputTestDirectory(TEST_DIR);

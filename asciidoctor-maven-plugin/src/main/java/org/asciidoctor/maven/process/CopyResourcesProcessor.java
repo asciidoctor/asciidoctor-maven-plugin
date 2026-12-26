@@ -4,15 +4,13 @@ import javax.inject.Named;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 import org.asciidoctor.maven.AsciidoctorMojo;
 import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.resources.ResourcesResolver;
 import org.codehaus.plexus.util.DirectoryScanner;
-
-import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 
 
 /**
@@ -29,32 +27,6 @@ import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 @Named
 public class CopyResourcesProcessor implements ResourcesProcessor {
 
-    // docinfo snippets should not be copied
-    public static String[] IGNORED_FILE_NAMES = {
-        "docinfo.html",
-        "docinfo-header.html",
-        "docinfo-footer.html",
-        "*-docinfo.html",
-        "*-docinfo-header.html",
-        "*-docinfo-footer.html",
-        "docinfo.xml",
-        "docinfo-header.xml",
-        "docinfo-footer.xml",
-        "*-docinfo.xml",
-        "*-docinfo-header.xml",
-        "*-docinfo-footer.xml"
-    };
-
-    private static String[] DEFAULT_ASCIIDOC_EXTENSIONS = {"**/*.adoc", "**/*.ad", "**/*.asc", "**/*.asciidoc"};
-
-    // Files and directories beginning with underscore are ignored
-    private static String[] INTERNAL_FOLDERS_AND_FILES_PATTERNS = {
-        "**/_*.*",
-        "**/_*",
-        "**/.*",
-        "**/_*/**/*.*",
-    };
-
     /*
      * (non-Javadoc)
      *
@@ -63,56 +35,9 @@ public class CopyResourcesProcessor implements ResourcesProcessor {
      */
     @Override
     public void process(File sourceRootDirectory, File outputRootDirectory, AsciidoctorMojo configuration) {
-        final List<Resource> finalResources = prepareResources(sourceRootDirectory, configuration);
+        final List<Resource> finalResources = new ResourcesResolver(configuration.getSourceDocumentName(), configuration.getSourceDocumentExtensions())
+            .resolve(configuration.getResources(), sourceRootDirectory);
         copyResources(finalResources, outputRootDirectory, configuration);
-    }
-
-    /**
-     * Initializes resources attribute excluding AsciiDoc documents, internal directories/files (those prefixed with
-     * underscore), and docinfo files.
-     * By default, everything in the sources directories is copied.
-     *
-     * @return Collection of resources with properly configured includes and excludes conditions.
-     */
-    private List<Resource> prepareResources(File sourceDirectory, AsciidoctorMojo configuration) {
-        final List<Resource> resources = configuration.getResources() != null
-            ? configuration.getResources()
-            : new ArrayList<>();
-        if (resources.isEmpty()) {
-            // we don't want to copy files considered sources
-            Resource resource = new Resource();
-            resource.setDirectory(sourceDirectory.getAbsolutePath());
-            // exclude sourceDocumentName if defined
-            if (isNotBlank(configuration.getSourceDocumentName())) {
-                resource.getExcludes()
-                    .add(configuration.getSourceDocumentName());
-            }
-            resources.add(resource);
-        }
-
-        // All resources must exclude AsciiDoc documents and folders beginning with underscore
-        for (Resource resource : resources) {
-
-            List<String> excludes = new ArrayList<>();
-            for (String value : INTERNAL_FOLDERS_AND_FILES_PATTERNS) {
-                excludes.add(value);
-            }
-            for (String value : IGNORED_FILE_NAMES) {
-                excludes.add("**/" + value);
-            }
-
-            for (String value : DEFAULT_ASCIIDOC_EXTENSIONS) {
-                excludes.add(value);
-            }
-            // exclude filename extensions if defined
-            for (String docExtension : configuration.getSourceDocumentExtensions()) {
-                resource.getExcludes().add("**/*." + docExtension);
-            }
-            // in case someone wants to include some of the default excluded files (e.g. AsciiDoc sources)
-            excludes.removeAll(resource.getIncludes());
-            resource.getExcludes().addAll(excludes);
-        }
-        return resources;
     }
 
     /**

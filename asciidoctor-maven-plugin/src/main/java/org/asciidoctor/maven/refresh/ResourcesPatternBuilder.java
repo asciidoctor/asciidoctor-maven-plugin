@@ -6,7 +6,7 @@ import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 import static org.asciidoctor.maven.commons.StringUtils.isBlank;
-import static org.asciidoctor.maven.process.CopyResourcesProcessor.IGNORED_FILE_NAMES;
+import static org.asciidoctor.maven.resources.ResourcesResolver.IGNORED_FILE_NAMES;
 import static org.asciidoctor.maven.process.SourceDocumentFinder.ASCIIDOC_FILE_EXTENSIONS_REG_EXP;
 
 /**

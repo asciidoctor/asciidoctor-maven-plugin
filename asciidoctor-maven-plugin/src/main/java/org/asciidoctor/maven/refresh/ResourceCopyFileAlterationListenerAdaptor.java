@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.maven.AsciidoctorRefreshMojo;
 import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.resources.ResourcesResolver;
 import org.codehaus.plexus.util.DirectoryScanner;
 import org.codehaus.plexus.util.FileUtils;
 
@@ -37,6 +38,7 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
                     FileUtils.forceMkdir(outputDirectory);
                     FileUtils.copyFileToDirectory(file, destinationDirectory);
                 } else {
+                    final ResourcesResolver resourcesResolver = new ResourcesResolver(mojo.getSourceDocumentName(), mojo.getSourceDocumentExtensions());
                     for (Resource matchingResource : matchingResources) {
                         DirectoryScanner scanner = new DirectoryScanner();
                         File basedir = resourceDirectory(matchingResource);
@@ -45,7 +47,7 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
                             scanner.setIncludes(new String[]{"**/**"});
                         else
                             scanner.setIncludes(matchingResource.getIncludes().toArray(new String[]{}));
-                        scanner.setExcludes(matchingResource.getExcludes().toArray(new String[]{}));
+                        scanner.setExcludes(resourcesResolver.copyWithDefaultExcludes(matchingResource).getExcludes().toArray(new String[]{}));
                         scanner.scan();
                         if (containsFile(scanner.getIncludedFiles(), basedir, file)) {
                             final File destDir = isBlank(matchingResource.getTargetPath())
