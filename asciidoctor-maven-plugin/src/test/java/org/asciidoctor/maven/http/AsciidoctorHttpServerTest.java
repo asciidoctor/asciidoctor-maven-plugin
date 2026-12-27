@@ -431,6 +431,24 @@ class AsciidoctorHttpServerTest {
                 .isInstanceOf(IOException.class);
     }
 
+    @Test
+    void should_not_set_the_nodelay_system_property() {
+        // given
+        int port = randomPort();
+        final File outputDir = newOutputTestDirectory();
+
+        // when
+        final AsciidoctorHttpServer server =
+                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                        .start();
+        server.stop();
+
+        // then
+        // System properties have an effect on the full JVM, which other plugins and builds can share.
+        assertThat(System.getProperty("sun.net.httpserver.nodelay"))
+                .isNull();
+    }
+
     @SneakyThrows
     private Optional<String> findNetworkAddress() {
         return NetworkInterface.networkInterfaces()
