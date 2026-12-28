@@ -41,7 +41,8 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Upgrade JUnit to version 6 (#1180)
   * Add Dependabot updates for the v3.3.x branch, and allow JUnit 6 in main (#1196)
   * Remove the package cycles between the mojos and the `refresh` and `process` packages (#1220)
-  * Run the integration tests in parallel and use shorter polling intervals in the tests, to speed up the builds (#1226)
+  * Run the integration tests in parallel, use shorter polling intervals in the tests, and reuse Asciidoctor instances in the tests, to speed up the builds (#1226)
+  * Fix unstable test of the `refreshOn` option in the `auto-refresh` goal (#1226)
 
 === Documentation
 

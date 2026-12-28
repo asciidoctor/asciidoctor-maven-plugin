@@ -20,6 +20,7 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
+import org.asciidoctor.maven.test.TestUtils;
 import org.asciidoctor.maven.test.processors.RequireCheckerTreeprocessor;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -31,12 +32,13 @@ import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder.excludeAll;
 import static org.asciidoctor.maven.test.TestUtils.assertEqualsStructure;
-import static org.asciidoctor.maven.test.TestUtils.mockAsciidoctorMojo;
+import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
 
 
 class AsciidoctorMojoTest {
 
     private static final String DEFAULT_SOURCE_DIRECTORY = "target/test-classes/src/asciidoctor";
+    private static final AsciidoctorJFactory CACHED_ASCIIDOCTORJ_FACTORY = new CachedAsciidoctorJFactory();
 
 
     @Test
@@ -765,7 +767,7 @@ class AsciidoctorMojoTest {
         File outputDir = newOutputTestDirectory();
 
         // when
-        AsciidoctorMojo mojo = mockAsciidoctorMojo();
+        AsciidoctorMojo mojo = TestUtils.mockAsciidoctorMojo();
         mojo.requires = singletonList("time");
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
@@ -1003,5 +1005,16 @@ class AsciidoctorMojoTest {
 
         // cleanup
         consoleHolder.release();
+    }
+
+    private static AsciidoctorMojo mockAsciidoctorMojo() {
+        return mockAsciidoctorMojo(null);
+    }
+
+    @SneakyThrows
+    private static AsciidoctorMojo mockAsciidoctorMojo(Map<String, String> mavenProperties) {
+        final AsciidoctorMojo mojo = TestUtils.mockAsciidoctorMojo(mavenProperties);
+        setVariableValueInObject(mojo, "asciidoctorJFactory", CACHED_ASCIIDOCTORJ_FACTORY);
+        return mojo;
     }
 }
