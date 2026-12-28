@@ -407,7 +407,7 @@ class AsciidoctorRefreshMojoTest {
         FileUtils.write(includedFile, "Included content UPDATED!", UTF_8);
 
         // then
-        consoleHolder.awaitProcessingResource();
+        consoleHolder.awaitProcessingAllSources();
         assertThat(FileUtils.readFileToString(target, UTF_8))
             .contains("Included content UPDATED!");
         assertThat(includedContent)
