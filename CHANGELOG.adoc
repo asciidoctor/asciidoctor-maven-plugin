@@ -30,6 +30,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Fix copy of changed resources in the `auto-refresh` goal when the resource directory is an absolute path (#1207)
   * Respect the `skip` option in the `http` and `auto-refresh` goals (#1208)
   * Do not modify the configured `resources` when resources are copied (#1211)
+  * Fix selection and destination of changed resources in the `auto-refresh` and `http` goals when `resources` is configured (#1222)
 
 
 === Build / Infrastructure

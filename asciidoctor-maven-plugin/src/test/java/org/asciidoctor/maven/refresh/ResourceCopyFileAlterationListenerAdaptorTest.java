@@ -2,6 +2,8 @@ package org.asciidoctor.maven.refresh;
 
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +16,11 @@ import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.asciidoctor.maven.AsciidoctorRefreshMojo;
 import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.process.CopyResourcesProcessor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
@@ -191,6 +197,91 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File projectDir = newOutputTestDirectory(TEST_DIR);
 
         assertResourceIsCopiedToTargetPath(projectDir, new File(projectDir, "src/images"), "src/images");
+    }
+
+    @ParameterizedTest
+    @MethodSource("changedResources")
+    void should_copy_same_files_to_same_place_as_the_first_copy(String targetPath, String include, String exclude,
+                                                                String changedFile, String expectedCopy) {
+        // given
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File initialOutputDir = newOutputTestDirectory(TEST_DIR);
+        outputDir.mkdirs();
+        initialOutputDir.mkdirs();
+
+        final Resource resource = new Resource();
+        resource.setDirectory(new File(srcDir, "images").getAbsolutePath());
+        resource.setTargetPath(targetPath);
+        if (include != null) resource.setIncludes(List.of(include));
+        if (exclude != null) resource.setExcludes(List.of(exclude));
+
+        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
+        mojo.setBackend("html5");
+        mojo.setSourceDirectory(srcDir);
+        mojo.setOutputDirectory(outputDir);
+        mojo.setResources(List.of(resource));
+
+        final File resourceFile = createFileWithContent(new File(srcDir, changedFile).getParentFile(), new File(changedFile).getName());
+
+        // when
+        new CopyResourcesProcessor().process(srcDir, initialOutputDir, mojo);
+        new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, Mockito.spy(Log.class))
+                .processFile(resourceFile, "update");
+
+        // then
+        final String[] expected = expectedCopy == null ? new String[0] : new String[]{expectedCopy};
+        assertThat(filesIn(outputDir)).containsExactly(expected);
+        assertThat(filesIn(initialOutputDir)).containsExactly(expected);
+    }
+
+    private static Stream<Arguments> changedResources() {
+        return Stream.of(
+                Arguments.of(null, null, null, "notes.txt", null),
+                Arguments.of(null, null, null, "images-old/a.png", null),
+                Arguments.of(null, null, null, "images/icons/a.png", "icons/a.png"),
+                Arguments.of(null, null, "**/*.txt", "images/icons/a.txt", null),
+                Arguments.of("pics", null, null, "images/icons/a.png", "pics/icons/a.png"),
+                Arguments.of("pics", "*.png", null, "images/a.png", "pics/a.png"),
+                Arguments.of("pics", "*.png", null, "images/icons/a.png", null),
+                Arguments.of("pics", "**/*.png", null, "images/icons/a.png", "pics/icons/a.png")
+        );
+    }
+
+    @Test
+    void should_copy_file_when_target_path_is_absolute() {
+        // given
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File targetDir = newOutputTestDirectory(TEST_DIR);
+
+        final Resource resource = new Resource();
+        resource.setDirectory(srcDir.getAbsolutePath());
+        resource.setTargetPath(targetDir.getAbsolutePath());
+
+        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
+        mojo.setBackend("html5");
+        mojo.setSourceDirectory(srcDir);
+        mojo.setOutputDirectory(outputDir);
+        mojo.setResources(List.of(resource));
+
+        // when
+        final File resourceFile = createFileWithContent(srcDir, "file.jpg");
+        new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, Mockito.spy(Log.class))
+                .processFile(resourceFile, "update");
+
+        // then
+        assertThat(new File(targetDir, "file.jpg")).exists();
+        assertThat(outputDir).doesNotExist();
+    }
+
+    @SneakyThrows
+    private static List<String> filesIn(File directory) {
+        try (Stream<Path> files = Files.walk(directory.toPath())) {
+            return files.filter(Files::isRegularFile)
+                    .map(file -> directory.toPath().relativize(file).toString().replace('\\', '/'))
+                    .collect(Collectors.toList());
+        }
     }
 
     private static void assertResourceIsCopiedToTargetPath(File projectDir, File resourceDir, String configuredDirectory) {
