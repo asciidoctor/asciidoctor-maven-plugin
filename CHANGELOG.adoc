@@ -39,10 +39,12 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Replace deprecated `FileAlterationObserver` constructor in the `auto-refresh` goal (#1198)
   * Upgrade JUnit to version 6 (#1180)
   * Add Dependabot updates for the v3.3.x branch, and allow JUnit 6 in main (#1196)
+  * Remove the package cycles between the mojos and the `refresh` and `process` packages (#1220)
 
 === Documentation
 
   * Add migration guides for v4.x.x and add the Java and JRuby versions to the compatibility matrices (#1163)
+  * Add AI agents initial rules for packages, classes and compatibility (#1220)
 
 == v3.3.0 (2026-12-22)
 
