@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.maven.plugin.logging.Log;
-import org.asciidoctor.maven.AsciidoctorRefreshMojo;
-import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.resources.Resource;
+import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.asciidoctor.maven.resources.ResourcesResolver;
 import org.codehaus.plexus.util.DirectoryScanner;
 import org.codehaus.plexus.util.FileUtils;
@@ -17,8 +17,15 @@ import static org.asciidoctor.maven.commons.StringUtils.isBlank;
 
 public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlterationListenerAdaptor {
 
-    public ResourceCopyFileAlterationListenerAdaptor(AsciidoctorRefreshMojo mojo, Runnable postAction, Log log) {
-        super(mojo, postAction, log);
+    private final ResourcesConfiguration configuration;
+    private final File sourceDirectory;
+    private final File outputDirectory;
+
+    public ResourceCopyFileAlterationListenerAdaptor(ResourcesConfiguration configuration, File sourceDirectory, File outputDirectory, Runnable postAction, Log log) {
+        super(postAction, log);
+        this.configuration = configuration;
+        this.sourceDirectory = sourceDirectory;
+        this.outputDirectory = outputDirectory;
     }
 
     @Override
@@ -26,11 +33,7 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
         getLog().info(String.format("Resource file %s %s", file.getAbsolutePath(), actionName));
         long timeInMillis = TimeCounter.timed(() -> {
             try {
-                AsciidoctorRefreshMojo mojo = getMojo();
-                final File sourceDirectory = mojo.findSourceDirectory().get();
-                final File outputDirectory = mojo.getOutputDirectory();
-
-                final List<Resource> matchingResources = findMatchingResources(mojo.getResources(), file);
+                final List<Resource> matchingResources = findMatchingResources(file);
                 if (matchingResources.isEmpty()) {
                     final String relativePath = file.getParentFile().getCanonicalPath().substring(sourceDirectory.getCanonicalPath().length());
                     final File destinationDirectory = new File(outputDirectory, relativePath);
@@ -38,16 +41,15 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
                     FileUtils.forceMkdir(outputDirectory);
                     FileUtils.copyFileToDirectory(file, destinationDirectory);
                 } else {
-                    final ResourcesResolver resourcesResolver = new ResourcesResolver(mojo.getSourceDocumentName(), mojo.getSourceDocumentExtensions());
                     for (Resource matchingResource : matchingResources) {
                         DirectoryScanner scanner = new DirectoryScanner();
-                        File basedir = resourceDirectory(matchingResource);
+                        File basedir = new File(matchingResource.getDirectory());
                         scanner.setBasedir(basedir);
                         if (matchingResource.getIncludes().isEmpty())
                             scanner.setIncludes(new String[]{"**/**"});
                         else
                             scanner.setIncludes(matchingResource.getIncludes().toArray(new String[]{}));
-                        scanner.setExcludes(resourcesResolver.copyWithDefaultExcludes(matchingResource).getExcludes().toArray(new String[]{}));
+                        scanner.setExcludes(matchingResource.getExcludes().toArray(new String[]{}));
                         scanner.scan();
                         if (containsFile(scanner.getIncludedFiles(), basedir, file)) {
                             final File destDir = isBlank(matchingResource.getTargetPath())
@@ -80,13 +82,14 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
      * It does not take into consideration exclusions.
      * NOTE: The goal is to reduce the amount of file processing done, not to be 100% accurate.
      */
-    private List<Resource> findMatchingResources(List<Resource> resources, File file) {
+    private List<Resource> findMatchingResources(File file) {
+        final List<Resource> resources = configuration.resources();
         if (resources == null || resources.isEmpty())
             return Collections.emptyList();
 
-        return resources.stream()
+        return new ResourcesResolver(configuration).resolve(sourceDirectory).stream()
                 .filter(resource -> {
-                    File resourceDirectory = resourceDirectory(resource);
+                    File resourceDirectory = new File(resource.getDirectory());
                     if (resource.getIncludes().isEmpty()) {
                         return equalDirectories(resourceDirectory, file.getParentFile());
                     }
@@ -110,12 +113,6 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
         } catch (IOException e) {
             return false;
         }
-    }
-
-    private File resourceDirectory(Resource resource) {
-        final String directory = resource.getDirectory().replaceAll("\\\\", "/");
-        final File candidate = new File(directory);
-        return candidate.isAbsolute() ? candidate : new File(getMojo().getProjectDirectory(), directory);
     }
 
     private boolean containsRecursiveIncludes(Resource resource) {

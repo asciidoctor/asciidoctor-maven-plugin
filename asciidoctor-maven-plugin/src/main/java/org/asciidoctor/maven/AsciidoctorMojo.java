@@ -32,10 +32,11 @@ import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.log.LogRecordFormatter;
 import org.asciidoctor.maven.log.LogRecordsProcessors;
 import org.asciidoctor.maven.log.MemoryLogHandler;
-import org.asciidoctor.maven.model.Resource;
-import org.asciidoctor.maven.process.ResourcesProcessor;
 import org.asciidoctor.maven.process.SourceDirectoryFinder;
 import org.asciidoctor.maven.process.SourceDocumentFinder;
+import org.asciidoctor.maven.resources.Resource;
+import org.asciidoctor.maven.resources.ResourcesConfiguration;
+import org.asciidoctor.maven.resources.ResourcesProcessor;
 
 
 /**
@@ -169,7 +170,7 @@ public class AsciidoctorMojo extends AbstractMojo {
      * @param resourcesProcessor Behavior to apply for resources.
      * @throws MojoExecutionException If requirements are not met
      */
-    public void processAllSources(ResourcesProcessor resourcesProcessor) throws MojoExecutionException {
+    protected void processAllSources(ResourcesProcessor resourcesProcessor) throws MojoExecutionException {
         processSources(null, resourcesProcessor);
     }
 
@@ -180,7 +181,7 @@ public class AsciidoctorMojo extends AbstractMojo {
      * @param resourcesProcessor Behavior to apply for resources.
      * @throws MojoExecutionException If requirements are not met
      */
-    public void processSources(List<File> sourceFiles, ResourcesProcessor resourcesProcessor) throws MojoExecutionException {
+    protected void processSources(List<File> sourceFiles, ResourcesProcessor resourcesProcessor) throws MojoExecutionException {
         if (doSkip()) {
             return;
         }
@@ -239,7 +240,7 @@ public class AsciidoctorMojo extends AbstractMojo {
 
             // Copy output resources
             final File sourceDir = sourceDirectoryCandidate.get();
-            resourcesProcessor.process(sourceDir, outputDirectory, this);
+            resourcesProcessor.process(sourceDir, outputDirectory, createResourcesConfiguration());
 
             // register LogHandler to capture asciidoctor messages
             final MemoryLogHandler memoryLogHandler = new MemoryLogHandler(logHandler.getOutputToConsole(),
@@ -272,6 +273,10 @@ public class AsciidoctorMojo extends AbstractMojo {
         }
     }
 
+    ResourcesConfiguration createResourcesConfiguration() {
+        return new ResourcesConfiguration(projectDirectory, sourceDocumentName, sourceDocumentExtensions, resources);
+    }
+
     private void processLogRecords(File sourceDir, MemoryLogHandler memoryLogHandler) throws MojoExecutionException {
         try {
             // process log messages according to mojo configuration
@@ -282,7 +287,7 @@ public class AsciidoctorMojo extends AbstractMojo {
         }
     }
 
-    public Optional<File> findSourceDirectory() {
+    protected Optional<File> findSourceDirectory() {
         Optional<File> sourceDirCandidate = new SourceDirectoryFinder(sourceDirectory, project.getBasedir(),
             candidate -> {
                 String candidateName = candidate.toString();

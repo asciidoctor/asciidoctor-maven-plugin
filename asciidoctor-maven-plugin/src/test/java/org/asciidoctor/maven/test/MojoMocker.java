@@ -11,8 +11,8 @@ import org.asciidoctor.maven.AsciidoctorJFactory;
 import org.asciidoctor.maven.AsciidoctorMojo;
 import org.asciidoctor.maven.AsciidoctorOptionsFactory;
 import org.asciidoctor.maven.log.LogHandler;
-import org.asciidoctor.maven.process.CopyResourcesProcessor;
 import org.asciidoctor.maven.process.SourceDocumentFinder;
+import org.asciidoctor.maven.resources.CopyResourcesProcessor;
 import org.mockito.Mockito;
 
 import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;

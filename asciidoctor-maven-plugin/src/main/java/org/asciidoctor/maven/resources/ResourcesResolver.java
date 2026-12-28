@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.asciidoctor.maven.model.Resource;
-
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 
 /**
@@ -51,62 +49,60 @@ public class ResourcesResolver {
         .flatMap(patterns -> patterns)
         .collect(Collectors.toUnmodifiableList());
 
-    private final String sourceDocumentName;
-    private final List<String> sourceDocumentExtensions;
+    private final ResourcesConfiguration configuration;
 
-    public ResourcesResolver(String sourceDocumentName, List<String> sourceDocumentExtensions) {
-        this.sourceDocumentName = sourceDocumentName;
-        this.sourceDocumentExtensions = sourceDocumentExtensions;
+    public ResourcesResolver(ResourcesConfiguration configuration) {
+        this.configuration = configuration;
     }
 
     /**
      * Provides the resources to copy to the output directory.
      * If no resources are configured, everything in the source directory is copied.
      * AsciiDoc documents, docinfo files, and internal files and folders are excluded by default.
+     * To copy some of these files, set the default exclude pattern as an include, for example <code>**&#47;*.adoc</code>.
      *
-     * @param configuredResources Resources set by the user, can be null or empty.
-     * @param sourceDirectory     Directory to use when no resources are configured.
-     * @return Resources to copy.
+     * @param sourceDirectory Directory to use when no resources are configured.
+     * @return Copies of the resources, with absolute directories and the default excludes.
      */
-    public List<Resource> resolve(List<Resource> configuredResources, File sourceDirectory) {
+    public List<Resource> resolve(File sourceDirectory) {
+        final List<Resource> configuredResources = configuration.resources();
         final List<Resource> resources = configuredResources == null || configuredResources.isEmpty()
             ? List.of(sourceDirectoryResource(sourceDirectory))
             : configuredResources;
 
         return resources.stream()
-            .map(this::copyWithDefaultExcludes)
+            .map(this::applyDefaults)
             .collect(Collectors.toList());
     }
 
-    /**
-     * Provides a copy of a resource that also excludes the files that must not be in the output directory:
-     * AsciiDoc documents, docinfo files, and internal files and folders.
-     * To copy some of these files, set the default exclude pattern as an include, for example <code>**&#47;*.adoc</code>.
-     *
-     * @param resource Resource set by the user.
-     * @return Copy of the resource with the default excludes.
-     */
-    public Resource copyWithDefaultExcludes(Resource resource) {
+    private Resource applyDefaults(Resource resource) {
         final List<String> excludes = new ArrayList<>(resource.getExcludes());
-        sourceDocumentExtensions.forEach(extension -> excludes.add("**/*." + extension));
+        configuration.sourceDocumentExtensions().forEach(extension -> excludes.add("**/*." + extension));
         // in case someone wants to include some of the default excluded files (e.g. AsciiDoc sources)
         DEFAULT_EXCLUDES.stream()
             .filter(pattern -> !resource.getIncludes().contains(pattern))
             .forEach(excludes::add);
 
         final Resource copy = new Resource();
-        copy.setDirectory(resource.getDirectory());
+        copy.setDirectory(absoluteDirectory(resource.getDirectory()));
         copy.setTargetPath(resource.getTargetPath());
         copy.setIncludes(new ArrayList<>(resource.getIncludes()));
         copy.setExcludes(excludes);
         return copy;
     }
 
+    private String absoluteDirectory(String configuredDirectory) {
+        final String directory = configuredDirectory.replace('\\', '/');
+        final File candidate = new File(directory);
+        final File resolved = candidate.isAbsolute() ? candidate : new File(configuration.projectDirectory(), directory);
+        return resolved.getAbsolutePath();
+    }
+
     private Resource sourceDirectoryResource(File sourceDirectory) {
         final Resource resource = new Resource();
         resource.setDirectory(sourceDirectory.getAbsolutePath());
-        if (isNotBlank(sourceDocumentName)) {
-            resource.getExcludes().add(sourceDocumentName);
+        if (isNotBlank(configuration.sourceDocumentName())) {
+            resource.getExcludes().add(configuration.sourceDocumentName());
         }
         return resource;
     }

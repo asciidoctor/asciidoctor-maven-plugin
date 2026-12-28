@@ -1,30 +1,27 @@
 package org.asciidoctor.maven.refresh;
 
-
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import lombok.SneakyThrows;
 import org.apache.maven.plugin.logging.Log;
-import org.apache.maven.project.MavenProject;
-import org.asciidoctor.maven.AsciidoctorRefreshMojo;
-import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.resources.Resource;
+import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
 
 class ResourceCopyFileAlterationListenerAdaptorTest {
 
     private static final String TEST_DIR = "resource-copy-listener";
+
+    private static final File PROJECT_DIR = new File(".");
 
     private static final Runnable EMPTY_RUNNABLE = () -> {
     };
@@ -36,20 +33,11 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File srcDir = newOutputTestDirectory(TEST_DIR);
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
+        final Resource resource = new Resource();
+        resource.setDirectory(srcDir.getAbsolutePath());
+        resource.setIncludes(Arrays.asList("**/*.jpg", "**/*.gif"));
 
-        mojo.setBackend("html5");
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
-        mojo.setResources(Arrays.asList(((Supplier<Resource>) () -> {
-            Resource resource = new Resource();
-            resource.setDirectory(srcDir.getAbsolutePath());
-            resource.setIncludes(Arrays.asList("**/*.jpg", "**/*.gif"));
-            return resource;
-        }).get()));
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(PROJECT_DIR, srcDir, outputDir, List.of(resource));
 
         // when
         final File resourceFile1 = createFileWithContent(srcDir, "file.jpg");
@@ -75,19 +63,11 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File srcDir = newOutputTestDirectory(TEST_DIR);
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
-
         final Resource resource = new Resource();
         resource.setDirectory(srcDir.getAbsolutePath());
         resource.setIncludes(List.of("**/*.jpg"));
 
-        mojo.setBackend("html5");
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
-        mojo.setResources(List.of(resource));
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(PROJECT_DIR, srcDir, outputDir, List.of(resource));
 
         // when
         final File validFile = createFileWithContent(srcDir, "file.jpg");
@@ -106,20 +86,11 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File srcDir = newOutputTestDirectory(TEST_DIR);
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
+        final Resource resource = new Resource();
+        resource.setDirectory(srcDir.getAbsolutePath());
+        resource.setExcludes(Arrays.asList("**/*.jpg", "**/*.gif"));
 
-        mojo.setBackend("html5");
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
-        mojo.setResources(Arrays.asList(((Supplier<Resource>) () -> {
-            Resource resource = new Resource();
-            resource.setDirectory(srcDir.getAbsolutePath());
-            resource.setExcludes(Arrays.asList("**/*.jpg", "**/*.gif"));
-            return resource;
-        }).get()));
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(PROJECT_DIR, srcDir, outputDir, List.of(resource));
 
         // when
         final File resourceFile1 = createFileWithContent(srcDir, "file.jpg");
@@ -145,21 +116,12 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File srcDir = newOutputTestDirectory(TEST_DIR);
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
+        final Resource resource = new Resource();
+        resource.setDirectory(srcDir.getAbsolutePath());
+        resource.setIncludes(Arrays.asList("**/*.jpg", "**/*.gif"));
+        resource.setExcludes(Arrays.asList("**/*.txt"));
 
-        mojo.setBackend("html5");
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
-        mojo.setResources(Arrays.asList(((Supplier<Resource>) () -> {
-            Resource resource = new Resource();
-            resource.setDirectory(srcDir.getAbsolutePath());
-            resource.setIncludes(Arrays.asList("**/*.jpg", "**/*.gif"));
-            resource.setExcludes(Arrays.asList("**/*.txt"));
-            return resource;
-        }).get()));
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(PROJECT_DIR, srcDir, outputDir, List.of(resource));
 
         // when
         final File resourceFile1 = createFileWithContent(srcDir, "file.jpg");
@@ -199,20 +161,11 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         srcDir.mkdirs();
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
-
         final Resource resource = new Resource();
         resource.setDirectory(configuredDirectory);
         resource.setTargetPath("images");
 
-        mojo.setBackend("html5");
-        mojo.setProjectDirectory(projectDir);
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
-        mojo.setResources(Arrays.asList(resource));
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(projectDir, srcDir, outputDir, List.of(resource));
 
         // when
         final File resourceFile = createFileWithContent(resourceDir, "file.jpg");
@@ -230,14 +183,7 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         final File srcDir = newOutputTestDirectory(TEST_DIR);
         final File outputDir = newOutputTestDirectory(TEST_DIR);
 
-        final AsciidoctorRefreshMojo mojo = createRefreshMojo();
-        final Log logSpy = Mockito.spy(Log.class);
-        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor
-                = new ResourceCopyFileAlterationListenerAdaptor(mojo, EMPTY_RUNNABLE, logSpy);
-
-        mojo.setBackend("html5");
-        mojo.setSourceDirectory(srcDir);
-        mojo.setOutputDirectory(outputDir);
+        final ResourceCopyFileAlterationListenerAdaptor listenerAdaptor = createListener(PROJECT_DIR, srcDir, outputDir, null);
 
         // when
         final String randomPrefix = UUID.randomUUID().toString();
@@ -265,13 +211,8 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
         });
     }
 
-    @SneakyThrows
-    private static AsciidoctorRefreshMojo createRefreshMojo() {
-        final MavenProject project = Mockito.mock(MavenProject.class);
-        Mockito.when(project.getBasedir()).thenReturn(new File("."));
-
-        final AsciidoctorRefreshMojo mojo = new AsciidoctorRefreshMojo(null, null, null, null);
-        setVariableValueInObject(mojo, "project", project);
-        return mojo;
+    private static ResourceCopyFileAlterationListenerAdaptor createListener(File projectDir, File srcDir, File outputDir, List<Resource> resources) {
+        final ResourcesConfiguration configuration = new ResourcesConfiguration(projectDir, null, List.of(), resources);
+        return new ResourceCopyFileAlterationListenerAdaptor(configuration, srcDir, outputDir, EMPTY_RUNNABLE, Mockito.spy(Log.class));
     }
 }

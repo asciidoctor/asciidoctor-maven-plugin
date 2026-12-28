@@ -6,6 +6,7 @@ import java.io.FileFilter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.StringJoiner;
@@ -21,13 +22,13 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-import org.asciidoctor.maven.process.ResourcesProcessor;
 import org.asciidoctor.maven.process.SourceDocumentFinder;
 import org.asciidoctor.maven.refresh.AdditionalSourceFileAlterationListenerAdaptor;
 import org.asciidoctor.maven.refresh.AsciidoctorConverterFileAlterationListenerAdaptor;
 import org.asciidoctor.maven.refresh.ResourceCopyFileAlterationListenerAdaptor;
 import org.asciidoctor.maven.refresh.ResourcesPatternBuilder;
 import org.asciidoctor.maven.refresh.TimeCounter;
+import org.asciidoctor.maven.resources.ResourcesProcessor;
 
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 import static org.asciidoctor.maven.process.SourceDocumentFinder.*;
@@ -36,6 +37,9 @@ import static org.asciidoctor.maven.process.SourceDocumentFinder.*;
 public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
     public static final String PREFIX = AsciidoctorMaven.PREFIX + "refresher.";
+
+    private static final ResourcesProcessor EMPTY_RESOURCES_PROCESSOR = (sourcesDir, outputDir, configuration) -> {
+    };
 
     @Parameter(property = PREFIX + "interval", defaultValue = "2000")
     protected int interval;
@@ -63,14 +67,24 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
     }
 
     protected void doWork() {
-        long timeInMillis = TimeCounter.timed(() -> {
-            try {
-                processAllSources(resourcesProcessor);
-            } catch (MojoExecutionException e) {
-                getLog().error(e);
-            }
-        });
+        long timeInMillis = TimeCounter.timed(() -> convertAllSources(resourcesProcessor));
         getLog().info("Converted document(s) in " + timeInMillis + "ms");
+    }
+
+    private void convertAllSources(ResourcesProcessor resourcesProcessor) {
+        try {
+            processAllSources(resourcesProcessor);
+        } catch (MojoExecutionException e) {
+            getLog().error(e);
+        }
+    }
+
+    private void convertSource(File sourceFile) {
+        try {
+            processSources(List.of(sourceFile), EMPTY_RESOURCES_PROCESSOR);
+        } catch (MojoExecutionException e) {
+            getLog().error(e);
+        }
     }
 
     protected void doWait() {
@@ -122,7 +136,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
         { // sources monitor
             final FileAlterationObserver observer = createObserver(sourceDirectory, buildSourcesFileFilter());
-            final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
+            final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this::convertSource, () -> showWaitMessage(), getLog());
 
             observer.addListener(listener);
             fileAlterationMonitor.addObserver(observer);
@@ -131,7 +145,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         { // included-sources monitor
             if (isNotBlank(refreshOn)) {
                 final FileAlterationObserver observer = createObserver(sourceDirectory, new RegexFileFilter(refreshOn));
-                final FileAlterationListener listener = new AdditionalSourceFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
+                final FileAlterationListener listener = new AdditionalSourceFileAlterationListenerAdaptor(() -> convertAllSources(EMPTY_RESOURCES_PROCESSOR), () -> showWaitMessage(), getLog());
 
                 observer.addListener(listener);
                 fileAlterationMonitor.addObserver(observer);
@@ -140,7 +154,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
         { // resources monitor
             final FileAlterationObserver observer = createObserver(sourceDirectory, buildResourcesFileFilter());
-            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(this, () -> showWaitMessage(), getLog());
+            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(createResourcesConfiguration(), sourceDirectory, outputDirectory, () -> showWaitMessage(), getLog());
 
             observer.addListener(listener);
             fileAlterationMonitor.addObserver(observer);

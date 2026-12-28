@@ -1,4 +1,4 @@
-package org.asciidoctor.maven.process;
+package org.asciidoctor.maven.resources;
 
 import java.io.File;
 import java.io.IOException;
@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.UUID;
 
 import org.apache.commons.io.FileUtils;
-import org.asciidoctor.maven.AsciidoctorMojo;
-import org.asciidoctor.maven.model.Resource;
 import org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.resources.ResourcesResolver.IGNORED_FILE_NAMES;
@@ -32,7 +32,7 @@ public class CopyResourcesProcessorTest {
     @Test
     void should_not_fail_when_source_does_not_exist() {
         File nonExistentDir = new File(sourceDir, UUID.randomUUID().toString());
-        AsciidoctorMojo config = createMojo();
+        ResourcesConfiguration config = createConfiguration();
 
         resourceProcessor.process(nonExistentDir, outputDir, config);
 
@@ -44,7 +44,7 @@ public class CopyResourcesProcessorTest {
     @Test
     void should_not_fail_when_output_does_not_exist() {
         File nonExistentDir = new File(sourceDir, UUID.randomUUID().toString());
-        AsciidoctorMojo config = createMojo();
+        ResourcesConfiguration config = createConfiguration();
 
         resourceProcessor.process(sourceDir, nonExistentDir, config);
 
@@ -59,7 +59,7 @@ public class CopyResourcesProcessorTest {
         for (String fileExtension : fileExtensions)
             createFileWithContent(sourceDir, "source." + fileExtension);
 
-        resourceProcessor.process(sourceDir, outputDir, createMojo());
+        resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
         assertThat(sourceDir.listFiles()).hasSize(fileExtensions.length);
         assertThat(outputDir.listFiles()).hasSize(0);
@@ -74,7 +74,7 @@ public class CopyResourcesProcessorTest {
                 createFileWithContent(sourceDir, filename);
         }
 
-        resourceProcessor.process(sourceDir, outputDir, createMojo());
+        resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
         assertThat(sourceDir.listFiles()).hasSize(IGNORED_FILE_NAMES.length);
         assertThat(outputDir.listFiles()).hasSize(0);
@@ -89,7 +89,7 @@ public class CopyResourcesProcessorTest {
         createFileWithContent(new File(sourceDir, "_folder/sub"), "image.jpg");
         createFileWithContent(sourceDir, "image.jpg");
 
-        resourceProcessor.process(sourceDir, outputDir, createMojo());
+        resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
         assertThat(outputDir.list()).containsExactly("image.jpg");
     }
@@ -97,8 +97,7 @@ public class CopyResourcesProcessorTest {
     @Test
     void should_ignore_sourceDocumentName() {
         final String sourceDocumentName = "my-file.special";
-        AsciidoctorMojo config = createMojo();
-        config.setSourceDocumentName(sourceDocumentName);
+        ResourcesConfiguration config = createConfiguration(sourceDocumentName, List.of(), null);
 
         createFileWithContent(sourceDir, sourceDocumentName);
 
@@ -110,8 +109,7 @@ public class CopyResourcesProcessorTest {
     @Test
     void should_ignore_sourceDocumentExtensions() {
         final List<String> fileExtensions = Arrays.asList("ext1", "ext2", "exta", "extb");
-        AsciidoctorMojo config = createMojo();
-        config.setSourceDocumentExtensions(fileExtensions);
+        ResourcesConfiguration config = createConfiguration(null, fileExtensions, null);
 
         for (String fileExtension : fileExtensions)
             createFileWithContent(sourceDir, "source." + fileExtension);
@@ -126,7 +124,7 @@ public class CopyResourcesProcessorTest {
         createFileWithContent(sourceDir, "image.jpg");
         createFileWithContent(sourceDir, "image.gif");
 
-        resourceProcessor.process(sourceDir, outputDir, createMojo());
+        resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
         assertThat(outputDir.list())
                 .containsExactlyInAnyOrder("image.jpg", "image.gif");
@@ -138,7 +136,7 @@ public class CopyResourcesProcessorTest {
         FileUtils.forceMkdir(new File(sourceDir, "sub_2"));
         FileUtils.forceMkdir(new File(sourceDir, "sub_1/sub_1_2"));
 
-        resourceProcessor.process(sourceDir, outputDir, createMojo());
+        resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
         assertThat(outputDir.list())
                 .hasSize(0);
@@ -152,7 +150,7 @@ public class CopyResourcesProcessorTest {
             createFileWithContent(sourceDir, "image.jpg");
             createFileWithContent(sourceDir, "image.gif");
 
-            resourceProcessor.process(sourceDir, outputDir, createMojo());
+            resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
             assertThat(outputDir.list())
                     .containsExactlyInAnyOrder("image.jpg", "image.gif");
@@ -164,7 +162,7 @@ public class CopyResourcesProcessorTest {
             createFileWithContent(new File(sourceDir, "sub_2"), "image.gif");
             createFileWithContent(new File(sourceDir, "sub_1/sub_1_2"), "image.bmp");
 
-            resourceProcessor.process(sourceDir, outputDir, createMojo());
+            resourceProcessor.process(sourceDir, outputDir, createConfiguration());
 
             assertThat(outputDir.list())
                     .containsExactlyInAnyOrder("sub_1", "sub_2");
@@ -186,8 +184,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.txt")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.ignore");
@@ -213,8 +210,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.txt", "**/*.doc")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -250,8 +246,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.img")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource1, resource2));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource1, resource2));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -283,8 +278,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .excludes("**/*.img")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.img");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
@@ -313,8 +307,7 @@ public class CopyResourcesProcessorTest {
                     .targetPath(targetPath)
                     .excludes("**/*.img")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -349,8 +342,7 @@ public class CopyResourcesProcessorTest {
                     .targetPath(targetPath)
                     .excludes("**/*.img")
                     .build();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -377,11 +369,24 @@ public class CopyResourcesProcessorTest {
                     .containsExactlyInAnyOrder("image-3.txt", "image-3.doc");
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = {"src/images", "src\\images"})
+        void should_copy_resources_from_directory_relative_to_project_directory(String directory) {
+            Resource resource = new ResourceBuilder()
+                    .directory(directory)
+                    .build();
+            ResourcesConfiguration configuration = new ResourcesConfiguration(sourceDir, null, List.of(), List.of(resource));
+            createFileWithContent(new File(sourceDir, "src/images"), "image.jpg");
+
+            resourceProcessor.process(sourceDir, outputDir, configuration);
+
+            assertThat(outputDir.list()).containsExactly("image.jpg");
+        }
+
         @Test
         void should_not_copy_any_resource() {
             List<Resource> resources = ResourceBuilder.excludeAll();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(resources);
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), resources);
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -411,16 +416,14 @@ public class CopyResourcesProcessorTest {
                     .excludes("**/*.img")
                     .build();
             List<Resource> resources = new ArrayList<>(List.of(resource));
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setSourceDocumentExtensions(List.of("ext1"));
-            configuration.setResources(resources);
+            ResourcesConfiguration configuration = createConfiguration(null, List.of("ext1"), resources);
             createFileWithContent(sourceDir, "file.txt");
             createFileWithContent(sourceDir, "file.ext1");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
             resourceProcessor.process(sourceDir, outputDir, configuration);
 
-            assertThat(configuration.getResources()).isSameAs(resources);
+            assertThat(configuration.resources()).isSameAs(resources);
             assertThat(resources).containsExactly(resource);
             assertThat(resource.getDirectory()).isEqualTo(sourceDir.getAbsolutePath());
             assertThat(resource.getTargetPath()).isEqualTo("target");
@@ -432,14 +435,13 @@ public class CopyResourcesProcessorTest {
         @Test
         void should_not_modify_empty_resources() {
             List<Resource> resources = new ArrayList<>();
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(resources);
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), resources);
             createFileWithContent(sourceDir, "image.jpg");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
             resourceProcessor.process(sourceDir, outputDir, configuration);
 
-            assertThat(configuration.getResources()).isSameAs(resources);
+            assertThat(configuration.resources()).isSameAs(resources);
             assertThat(resources).isEmpty();
             assertThat(outputDir.list()).containsExactly("image.jpg");
         }
@@ -450,8 +452,7 @@ public class CopyResourcesProcessorTest {
             resource.setDirectory(sourceDir.getAbsolutePath());
             resource.setIncludes(List.of("**/*.txt"));
             resource.setExcludes(List.of("**/*.img"));
-            AsciidoctorMojo configuration = createMojo();
-            configuration.setResources(List.of(resource));
+            ResourcesConfiguration configuration = createConfiguration(null, List.of(), List.of(resource));
             createFileWithContent(sourceDir, "file.txt");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
@@ -460,7 +461,11 @@ public class CopyResourcesProcessorTest {
         }
     }
 
-    private static AsciidoctorMojo createMojo() {
-        return new AsciidoctorMojo(null, null, null,null);
+    private static ResourcesConfiguration createConfiguration() {
+        return createConfiguration(null, List.of(), null);
+    }
+
+    private static ResourcesConfiguration createConfiguration(String sourceDocumentName, List<String> sourceDocumentExtensions, List<Resource> resources) {
+        return new ResourcesConfiguration(new File("."), sourceDocumentName, sourceDocumentExtensions, resources);
     }
 }

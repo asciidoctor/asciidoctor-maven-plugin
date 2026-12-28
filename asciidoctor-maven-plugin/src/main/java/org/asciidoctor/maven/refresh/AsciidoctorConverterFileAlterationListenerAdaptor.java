@@ -1,33 +1,23 @@
 package org.asciidoctor.maven.refresh;
 
 import java.io.File;
-import java.util.Collections;
+import java.util.function.Consumer;
 
-import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.logging.Log;
-import org.asciidoctor.maven.AsciidoctorRefreshMojo;
-import org.asciidoctor.maven.process.ResourcesProcessor;
 
 public class AsciidoctorConverterFileAlterationListenerAdaptor extends AbstractFileAlterationListenerAdaptor {
 
-    private static final ResourcesProcessor EMPTY_RESOURCES_PROCESSOR = (sourcesDir, outputDir, configuration) -> {
-    };
+    private final Consumer<File> sourceConverter;
 
-
-    public AsciidoctorConverterFileAlterationListenerAdaptor(AsciidoctorRefreshMojo mojo, Runnable postAction, Log log) {
-        super(mojo, postAction, log);
+    public AsciidoctorConverterFileAlterationListenerAdaptor(Consumer<File> sourceConverter, Runnable postAction, Log log) {
+        super(postAction, log);
+        this.sourceConverter = sourceConverter;
     }
 
     @Override
     synchronized void processFile(File file, String actionName) {
         getLog().info(String.format("Source file %s %s", file.getAbsolutePath(), actionName));
-        long timeInMillis = TimeCounter.timed(() -> {
-            try {
-                getMojo().processSources(Collections.singletonList(file), EMPTY_RESOURCES_PROCESSOR);
-            } catch (MojoExecutionException e) {
-                getLog().error(e);
-            }
-        });
+        long timeInMillis = TimeCounter.timed(() -> sourceConverter.accept(file));
         getLog().info("Converted document in " + timeInMillis + "ms");
     }
 

@@ -1,4 +1,4 @@
-package org.asciidoctor.maven.process;
+package org.asciidoctor.maven.resources;
 
 import javax.inject.Named;
 import java.io.File;
@@ -7,11 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
-import org.asciidoctor.maven.AsciidoctorMojo;
-import org.asciidoctor.maven.model.Resource;
-import org.asciidoctor.maven.resources.ResourcesResolver;
 import org.codehaus.plexus.util.DirectoryScanner;
-
 
 /**
  * {@link ResourcesProcessor} implementation that copies all valid resources from
@@ -31,13 +27,12 @@ public class CopyResourcesProcessor implements ResourcesProcessor {
      * (non-Javadoc)
      *
      * @see
-     * org.asciidoctor.maven.process.ResourcesProcessor#process(File sourceRootDirectory, File outputRootDirectory, AsciidoctorMojo configuration)
+     * org.asciidoctor.maven.resources.ResourcesProcessor#process(File sourceRootDirectory, File outputRootDirectory, ResourcesConfiguration configuration)
      */
     @Override
-    public void process(File sourceRootDirectory, File outputRootDirectory, AsciidoctorMojo configuration) {
-        final List<Resource> finalResources = new ResourcesResolver(configuration.getSourceDocumentName(), configuration.getSourceDocumentExtensions())
-            .resolve(configuration.getResources(), sourceRootDirectory);
-        copyResources(finalResources, outputRootDirectory, configuration);
+    public void process(File sourceRootDirectory, File outputRootDirectory, ResourcesConfiguration configuration) {
+        final List<Resource> finalResources = new ResourcesResolver(configuration).resolve(sourceRootDirectory);
+        copyResources(finalResources, outputRootDirectory);
     }
 
     /**
@@ -45,22 +40,10 @@ public class CopyResourcesProcessor implements ResourcesProcessor {
      *
      * @param resources       Collection of {@link Resource} defining what resources to {@code outputDirectory}.
      * @param outputDirectory Directory where to copy resources.
-     * @param configuration   Project configuration
      */
-    private void copyResources(List<Resource> resources, File outputDirectory, AsciidoctorMojo configuration) {
+    private void copyResources(List<Resource> resources, File outputDirectory) {
 
         resources.stream()
-            .map(resource -> {
-                final File candidate = new File(resource.getDirectory());
-                final File sourceDir = candidate.isAbsolute() ? candidate : new File(configuration.getProjectDirectory(), resource.getDirectory());
-
-                final Resource sanitizedResource = new Resource();
-                sanitizedResource.setDirectory(sourceDir.getAbsolutePath());
-                sanitizedResource.setTargetPath(resource.getTargetPath());
-                sanitizedResource.setIncludes(resource.getIncludes());
-                sanitizedResource.setExcludes(resource.getExcludes());
-                return sanitizedResource;
-            })
             .filter(resource -> new File(resource.getDirectory()).exists())
             .forEach(resource -> {
                 DirectoryScanner directoryScanner = new DirectoryScanner();
