@@ -12,7 +12,7 @@ import org.asciidoctor.maven.AsciidoctorMojo;
 import org.asciidoctor.maven.AsciidoctorRefreshMojo;
 import org.asciidoctor.maven.AsciidoctorZipMojo;
 import org.asciidoctor.maven.log.LogHandler;
-import org.asciidoctor.maven.model.Resource;
+import org.asciidoctor.maven.resources.Resource;
 
 import static java.util.Collections.singletonList;
 import static org.asciidoctor.maven.process.SourceDocumentFinder.STANDARD_FILE_EXTENSIONS_PATTERN;

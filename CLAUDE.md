@@ -17,7 +17,11 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 
 ## Design principles
 
+- Write one sentence per line in the documentation.
 - Minimize third-party dependencies. Use the JDK or the current dependencies of the project when possible.
+- Before you add or move a class, or add a dependency between packages, read [packages.md](docs/design/packages.md).
+- Before you add a class or a method, read [classes.md](docs/design/classes.md).
+- Before you change a goal, a parameter, an option of the site modules, the output or a `public` class, read [compatibility.md](docs/design/compatibility.md).
 
 ## Tests
 
