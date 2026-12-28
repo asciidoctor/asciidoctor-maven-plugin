@@ -27,6 +27,7 @@ class AsciidoctorHttpMojoBrowserTest {
 
     private static final String TEST_DIR = "http-mojo-browser";
     private static final int UPDATES = 3;
+    private static final int REFRESH_INTERVAL = 200;
 
     @Test
     void should_reload_page_in_browser_when_source_is_updated() throws IOException {
@@ -91,6 +92,7 @@ class AsciidoctorHttpMojoBrowserTest {
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.port = httpPort;
+        mojo.interval = REFRESH_INTERVAL;
         mojo.home = "index";
         final Thread mojoThread = new Thread(() -> {
             try {

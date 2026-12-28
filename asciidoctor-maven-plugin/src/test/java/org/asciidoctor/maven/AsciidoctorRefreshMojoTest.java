@@ -30,6 +30,7 @@ import static org.mockito.Mockito.when;
 class AsciidoctorRefreshMojoTest {
 
     private static final String TEST_DIR = "refresh-mojo";
+    private static final int REFRESH_INTERVAL = 200;
 
 
     @Test
@@ -848,6 +849,7 @@ class AsciidoctorRefreshMojoTest {
 
     private Thread runMojoAsynchronously(Consumer<AsciidoctorRefreshMojo> mojoConfigurator) {
         final AsciidoctorRefreshMojo mojo = newFakeRefreshMojo();
+        mojo.interval = REFRESH_INTERVAL;
         mojoConfigurator.accept(mojo);
         Thread mojoThread = new Thread(() -> {
             try {
