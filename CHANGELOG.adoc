@@ -43,11 +43,14 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Remove the package cycles between the mojos and the `refresh` and `process` packages (#1220)
   * Run the integration tests in parallel, use shorter polling intervals in the tests, and reuse Asciidoctor instances in the tests, to speed up the builds (#1226)
   * Fix unstable test of the `refreshOn` option in the `auto-refresh` goal (#1226)
+  * Add ArchUnit to check the architecture rules in the unit tests (#1221)
+  * Rename the package `process` to `sources` (#1221)
 
 === Documentation
 
   * Add migration guides for v4.x.x and add the Java and JRuby versions to the compatibility matrices (#1163)
   * Add AI agents initial rules for packages, classes and compatibility (#1220)
+  * Document how to add an architecture check (#1221)
 
 == v3.3.0 (2026-12-22)
 

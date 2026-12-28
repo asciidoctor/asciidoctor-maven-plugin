@@ -11,16 +11,24 @@ Read this document before you add or move a class, or add a dependency between p
 The mojos (`org.asciidoctor.maven`) are the entry point.
 They create the other classes and call them.
 The other packages do not know the mojos.
+An [architecture check](architecture-checks.md) enforces this rule.
 
 NOTE: Relationships below are WIP and must be updated in future refactors.
+
+Any package can depend on `commons`.
+The table shows the other permitted dependencies:
 
 | Package | Can depend on |
 |---|---|
 | `org.asciidoctor.maven` (mojos) | All the packages |
-| `refresh` | `process`, `resources`, `commons` |
-| `process` | No other package of the plugin |
-| `resources` | `commons` |
+| `refresh` | `sources`, `resources` |
+| `sources` | No other package of the plugin |
+| `resources` | No other package of the plugin |
+| `extensions` | No other package of the plugin |
 | `http` | No other package of the plugin |
+
+An architecture check enforces these dependencies.
+If you change them or add a package, update `PackagesArchitectureTest` in the same change.
 
 ## The mojos connect Maven with the other classes
 
@@ -28,7 +36,8 @@ The mojos read the Maven parameters, and they handle the Maven exceptions.
 The actions that they give to other classes do not throw checked Maven exceptions.
 
 All the mojos must stay in the package `org.asciidoctor.maven`.
-Do not move a mojo to a different package, and add each new mojo to this one:
+Do not move a mojo to a different package, and add each new mojo to this one.
+An [architecture check](architecture-checks.md) enforces this rule, for these reasons:
 
 - The rules in the table use the package to identify the mojos.
 - The mojos use package-private methods, for example `AsciidoctorJFactory.create` and `AsciidoctorMojo.createResourcesConfiguration`.

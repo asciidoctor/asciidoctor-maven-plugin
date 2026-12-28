@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Logger;
 
-import static org.asciidoctor.maven.process.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
+import static org.asciidoctor.maven.sources.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.maven.plugin.AbstractMojo;
@@ -32,11 +32,11 @@ import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.log.LogRecordFormatter;
 import org.asciidoctor.maven.log.LogRecordsProcessors;
 import org.asciidoctor.maven.log.MemoryLogHandler;
-import org.asciidoctor.maven.process.SourceDirectoryFinder;
-import org.asciidoctor.maven.process.SourceDocumentFinder;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
+import org.asciidoctor.maven.sources.SourceDirectoryFinder;
+import org.asciidoctor.maven.sources.SourceDocumentFinder;
 
 
 /**

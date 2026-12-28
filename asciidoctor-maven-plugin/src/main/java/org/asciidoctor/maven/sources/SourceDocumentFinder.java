@@ -1,4 +1,4 @@
-package org.asciidoctor.maven.process;
+package org.asciidoctor.maven.sources;
 
 import javax.inject.Singleton;
 import java.io.File;

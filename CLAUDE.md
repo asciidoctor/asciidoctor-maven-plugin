@@ -22,6 +22,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 - Before you add or move a class, or add a dependency between packages, read [packages.md](docs/design/packages.md).
 - Before you add a class or a method, read [classes.md](docs/design/classes.md).
 - Before you change a goal, a parameter, an option of the site modules, the output or a `public` class, read [compatibility.md](docs/design/compatibility.md).
+- Before you add or change an architecture check, read [architecture-checks.md](docs/design/architecture-checks.md).
 
 ## Tests
 
@@ -36,6 +37,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 
 - JUnit: the `main` branch uses the latest stable JUnit version. Do not use milestone or release candidate versions.
 - AssertJ: use AssertJ for all assertions. Do not use other assertion libraries, for example Hamcrest or the JUnit assertions (`org.junit.jupiter.api.Assertions`).
+- ArchUnit: use it only for the architecture checks. These checks use the `check` method of ArchUnit, not AssertJ.
 
 ### Run the tests
 
