@@ -27,3 +27,9 @@ Minimal Java version is 21, because JRuby 10 does not run on earlier versions.
 Minimal JRuby version is 10.0.x.
 
 *If you set the `org.jruby:jruby` dependency directly, remove it or set a 10.0.x version.*
+
+=== Removal of the `zip` goal
+
+The `zip` goal, deprecated since version 3.0.0, and its `asciidoctor.zip.*` properties are removed.
+
+*If you use the `zip` goal, use the `process-asciidoc` goal with the {uri-maven}/plugins/maven-assembly-plugin/[maven-assembly-plugin].*

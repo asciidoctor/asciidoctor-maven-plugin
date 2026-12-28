@@ -19,6 +19,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Set JRuby 10 as minimal version, and bump JRuby to v10.0.8.1 (#1163)
   * Replace Netty with the JDK built-in HTTP server in the `http` goal, and remove the `netty-codec-http` dependency (#1161)
   * Accept only local connections in the `http` goal (#1161)
+  * Remove the `zip` goal, deprecated since v3.0.0 (#1213)
 
 === Improvements
 
