@@ -14,6 +14,8 @@ import lombok.SneakyThrows;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.logging.Log;
+import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.maven.io.ConsoleHolder;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
@@ -25,12 +27,16 @@ import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.process.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
 import static org.asciidoctor.maven.test.TestUtils.newFakeRefreshMojo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 class AsciidoctorRefreshMojoTest {
 
     private static final String TEST_DIR = "refresh-mojo";
     private static final int REFRESH_INTERVAL = 200;
+    private static final AsciidoctorJFactory CACHED_ASCIIDOCTORJ_FACTORY = new CachedAsciidoctorJFactory();
 
 
     @Test
@@ -847,9 +853,11 @@ class AsciidoctorRefreshMojoTest {
         awaitTermination(mojoThread);
     }
 
+    @SneakyThrows
     private Thread runMojoAsynchronously(Consumer<AsciidoctorRefreshMojo> mojoConfigurator) {
         final AsciidoctorRefreshMojo mojo = newFakeRefreshMojo();
         mojo.interval = REFRESH_INTERVAL;
+        setVariableValueInObject(mojo, "asciidoctorJFactory", CACHED_ASCIIDOCTORJ_FACTORY);
         mojoConfigurator.accept(mojo);
         Thread mojoThread = new Thread(() -> {
             try {
@@ -897,4 +905,17 @@ class AsciidoctorRefreshMojoTest {
             .allMatch(file -> !file.exists());
     }
 
+    private static class CachedAsciidoctorJFactory extends AsciidoctorJFactory {
+
+        private Asciidoctor asciidoctor;
+
+        @Override
+        synchronized Asciidoctor create(String gemPath, Log log) throws MojoExecutionException {
+            if (asciidoctor == null) {
+                asciidoctor = spy(super.create(gemPath, log));
+                doNothing().when(asciidoctor).close();
+            }
+            return asciidoctor;
+        }
+    }
 }
