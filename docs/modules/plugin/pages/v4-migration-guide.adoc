@@ -27,3 +27,68 @@ Minimal Java version is 21, because JRuby 10 does not run on earlier versions.
 Minimal JRuby version is 10.0.x.
 
 *If you set the `org.jruby:jruby` dependency directly, remove it or set a 10.0.x version.*
+
+=== Removal of the `zip` goal
+
+The `zip` goal, deprecated since version 3.0.0, and its `asciidoctor.zip.*` properties are removed.
+
+*If you use the `zip` goal, use the `process-asciidoc` goal with the {uri-maven}/plugins/maven-assembly-plugin/[maven-assembly-plugin].*
+
+First, replace the `zip` goal with `process-asciidoc`, and add the `maven-assembly-plugin` to create the zip file.
+
+[source,xml]
+----
+<plugin>
+  <groupId>org.asciidoctor</groupId>
+  <artifactId>asciidoctor-maven-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>convert-docs</id>
+      <phase>prepare-package</phase>
+      <goals>
+        <goal>process-asciidoc</goal>
+      </goals>
+    </execution>
+  </executions>
+</plugin>
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-assembly-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>zip-docs</id>
+      <phase>package</phase>
+      <goals>
+        <goal>single</goal>
+      </goals>
+      <configuration>
+        <descriptors>
+          <descriptor>src/assembly/asciidoctor.xml</descriptor>
+        </descriptors>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+----
+
+Then, add the assembly descriptor `src/assembly/asciidoctor.xml`.
+
+[source,xml]
+----
+<assembly>
+  <id>asciidoctor</id> <!--1-->
+  <formats>
+    <format>zip</format>
+  </formats>
+  <fileSets>
+    <fileSet>
+      <directory>${project.build.directory}/generated-docs</directory> <!--2-->
+      <outputDirectory>/</outputDirectory>
+    </fileSet>
+  </fileSets>
+</assembly>
+----
+<1> The classifier of the attached file, same as the default value of `asciidoctor.zip.zipClassifier`.
+<2> The default output directory. If you set `outputDirectory` in the `asciidoctor-maven-plugin`, use the same value here.
+
+NOTE: The name of the file in the `target` directory is now `${project.build.finalName}-asciidoctor.zip`, not `${project.build.finalName}.zip`.

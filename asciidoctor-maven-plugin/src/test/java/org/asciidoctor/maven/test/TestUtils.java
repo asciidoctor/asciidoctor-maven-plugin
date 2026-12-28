@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 import org.asciidoctor.maven.AsciidoctorHttpMojo;
 import org.asciidoctor.maven.AsciidoctorMojo;
 import org.asciidoctor.maven.AsciidoctorRefreshMojo;
-import org.asciidoctor.maven.AsciidoctorZipMojo;
 import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.resources.Resource;
 
@@ -32,10 +31,6 @@ public class TestUtils {
 
     public static AsciidoctorHttpMojo mockAsciidoctorHttpMojo() {
         return mojoMocker.mock(AsciidoctorHttpMojo.class, null, null);
-    }
-
-    public static AsciidoctorZipMojo mockAsciidoctorZipMojo() {
-        return mojoMocker.mock(AsciidoctorZipMojo.class, null, null);
     }
 
     public static AsciidoctorMojo mockAsciidoctorMojo(Map<String, String> mavenProperties) {
