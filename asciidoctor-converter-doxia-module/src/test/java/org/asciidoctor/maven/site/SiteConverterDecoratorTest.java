@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SiteConverterDecoratorTest {
 
-    private final Asciidoctor asciidoctor = Asciidoctor.Factory.create();
+    // Shared instance
+    private static final Asciidoctor asciidoctor = Asciidoctor.Factory.create();
 
     @ParameterizedTest
     @ValueSource(strings = {

@@ -25,11 +25,14 @@ import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.process.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
 import static org.asciidoctor.maven.test.TestUtils.newFakeRefreshMojo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
 import static org.mockito.Mockito.when;
 
 class AsciidoctorRefreshMojoTest {
 
     private static final String TEST_DIR = "refresh-mojo";
+    private static final int REFRESH_INTERVAL = 200;
+    private static final AsciidoctorJFactory CACHED_ASCIIDOCTORJ_FACTORY = new CachedAsciidoctorJFactory();
 
 
     @Test
@@ -406,7 +409,7 @@ class AsciidoctorRefreshMojoTest {
         FileUtils.write(includedFile, "Included content UPDATED!", UTF_8);
 
         // then
-        consoleHolder.awaitProcessingResource();
+        consoleHolder.awaitProcessingAllSources();
         assertThat(FileUtils.readFileToString(target, UTF_8))
             .contains("Included content UPDATED!");
         assertThat(includedContent)
@@ -846,8 +849,11 @@ class AsciidoctorRefreshMojoTest {
         awaitTermination(mojoThread);
     }
 
+    @SneakyThrows
     private Thread runMojoAsynchronously(Consumer<AsciidoctorRefreshMojo> mojoConfigurator) {
         final AsciidoctorRefreshMojo mojo = newFakeRefreshMojo();
+        mojo.interval = REFRESH_INTERVAL;
+        setVariableValueInObject(mojo, "asciidoctorJFactory", CACHED_ASCIIDOCTORJ_FACTORY);
         mojoConfigurator.accept(mojo);
         Thread mojoThread = new Thread(() -> {
             try {

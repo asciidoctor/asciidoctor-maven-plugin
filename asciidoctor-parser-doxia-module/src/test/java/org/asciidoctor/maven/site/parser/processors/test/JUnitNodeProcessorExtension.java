@@ -16,11 +16,14 @@ import static org.asciidoctor.maven.site.parser.processors.test.ReflectionUtils.
 
 public class JUnitNodeProcessorExtension implements TestInstancePostProcessor {
 
+    // Shared by all the tests, because the creation of an instance is slow. Tests must not register extensions or log handlers in it.
+    private static final Asciidoctor ASCIIDOCTOR = Asciidoctor.Factory.create();
+
     @Override
     public void postProcessTestInstance(Object testInstance, ExtensionContext extensionContext) throws IllegalAccessException, NoSuchFieldException {
         final Field asciidoctorField = findField(testInstance, Asciidoctor.class);
         if (asciidoctorField != null) {
-            injectField(testInstance, asciidoctorField, Asciidoctor.Factory.create());
+            injectField(testInstance, asciidoctorField, ASCIIDOCTOR);
         }
 
         final Field nodeProcessorField = findField(testInstance, NodeProcessor.class);

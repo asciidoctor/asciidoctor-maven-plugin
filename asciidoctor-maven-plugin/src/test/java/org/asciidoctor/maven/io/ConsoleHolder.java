@@ -59,7 +59,7 @@ public class ConsoleHolder {
 
     @SneakyThrows
     public void awaitForMessage(String message) {
-        int pollTime = 300;
+        int pollTime = 50;
         int ticks = (10 * 1500 / pollTime);
         while (true) {
             int pos = new String(newOut.toByteArray()).indexOf(message, cursor);
