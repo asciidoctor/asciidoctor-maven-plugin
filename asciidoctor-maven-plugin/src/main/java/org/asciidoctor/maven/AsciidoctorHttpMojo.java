@@ -41,12 +41,4 @@ public class AsciidoctorHttpMojo extends AsciidoctorRefreshMojo {
         server.stop();
         stopMonitors();
     }
-
-    public String getHome() {
-        return home;
-    }
-
-    public void setHome(final String home) {
-        this.home = home;
-    }
 }

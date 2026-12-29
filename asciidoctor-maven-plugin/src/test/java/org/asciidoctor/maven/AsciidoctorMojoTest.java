@@ -77,7 +77,7 @@ class AsciidoctorMojoTest {
 
         // then
         Assertions.assertThat(newOut.toString())
-                .contains("sourceDirectory " + mojo.getSourceDirectory() + " does not exist")
+                .contains("sourceDirectory " + mojo.sourceDirectory + " does not exist")
                 .contains("No sourceDirectory found. Skipping processing");
         Assertions.assertThat(outputDir).doesNotExist();
 
@@ -261,6 +261,21 @@ class AsciidoctorMojoTest {
                 .contains("data:image/png;base64,iVBORw0KGgo")
                 .contains("font-awesome.min.css")
                 .contains("i class=\"fa icon-tip\"");
+    }
+
+    @Test
+    void should_keep_output_file_relative_when_set_from_string() {
+        // given
+        String relativePath = "a_path/custom_output_file.html";
+
+        // when
+        AsciidoctorMojo mojo = mockAsciidoctorMojo();
+        mojo.setOutputFile(relativePath);
+
+        // then
+        Assertions.assertThat(mojo.outputFile)
+                .isRelative()
+                .isEqualTo(new File(relativePath));
     }
 
     @Test

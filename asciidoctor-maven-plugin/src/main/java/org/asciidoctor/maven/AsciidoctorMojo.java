@@ -319,25 +319,25 @@ public class AsciidoctorMojo extends AbstractMojo {
     public Destination setDestinationPaths(final File sourceFile, final OptionsBuilder optionsBuilder, final File sourceDirectory,
                                            final AsciidoctorMojo configuration) throws MojoExecutionException {
         try {
-            if (configuration.getBaseDir() != null) {
-                optionsBuilder.baseDir(configuration.getBaseDir());
+            if (configuration.baseDir != null) {
+                optionsBuilder.baseDir(configuration.baseDir);
             } else {
                 // when preserveDirectories == false, parent and sourceDirectory are the same
-                if (configuration.isRelativeBaseDir()) {
+                if (configuration.relativeBaseDir) {
                     optionsBuilder.baseDir(sourceFile.getParentFile());
                 } else {
                     optionsBuilder.baseDir(sourceDirectory);
                 }
             }
-            final File outputDir = configuration.getOutputDirectory();
-            if (configuration.isPreserveDirectories()) {
+            final File outputDir = configuration.outputDirectory;
+            if (configuration.preserveDirectories) {
                 final String candidatePath = sourceFile.getParentFile().getCanonicalPath().substring(sourceDirectory.getCanonicalPath().length());
                 final File relativePath = new File(outputDir.getCanonicalPath() + candidatePath);
                 optionsBuilder.toDir(relativePath);
             } else {
                 optionsBuilder.toDir(outputDir);
             }
-            final File outputFile = configuration.getOutputFile();
+            final File outputFile = configuration.outputFile;
             final String toDir = (String) optionsBuilder.build().map().get(Options.TO_DIR);
             if (outputFile != null) {
                 // allow overriding the output file name
@@ -394,26 +394,6 @@ public class AsciidoctorMojo extends AbstractMojo {
         return true;
     }
 
-    public File getSourceDirectory() {
-        return sourceDirectory;
-    }
-
-    public void setSourceDirectory(File sourceDirectory) {
-        this.sourceDirectory = sourceDirectory;
-    }
-
-    public File getOutputDirectory() {
-        return outputDirectory;
-    }
-
-    public void setOutputDirectory(File outputDirectory) {
-        this.outputDirectory = outputDirectory;
-    }
-
-    public File getOutputFile() {
-        return outputFile;
-    }
-
     /**
      * Maven sets it as an absolute path relative to project root.
      * Using a string circumvents it.
@@ -423,173 +403,5 @@ public class AsciidoctorMojo extends AbstractMojo {
      */
     public void setOutputFile(String outputFile) {
         this.outputFile = new File(outputFile);
-    }
-
-    public String getBackend() {
-        return backend;
-    }
-
-    public void setBackend(String backend) {
-        this.backend = backend;
-    }
-
-    public boolean isSkip() {
-        return skip;
-    }
-
-    public void setSkip(boolean skip) {
-        this.skip = skip;
-    }
-
-    public String getDoctype() {
-        return doctype;
-    }
-
-    public void setDoctype(String doctype) {
-        this.doctype = doctype;
-    }
-
-    public Map<String, Object> getAttributes() {
-        return attributes;
-    }
-
-    public void setAttributes(Map<String, Object> attributes) {
-        this.attributes = attributes;
-    }
-
-    public String getTemplateEngine() {
-        return templateEngine;
-    }
-
-    public void setTemplateEngine(String templateEngine) {
-        this.templateEngine = templateEngine;
-    }
-
-    public List<String> getSourceDocumentExtensions() {
-        return sourceDocumentExtensions;
-    }
-
-    public void setSourceDocumentExtensions(final List<String> sourceDocumentExtensions) {
-        this.sourceDocumentExtensions = sourceDocumentExtensions;
-    }
-
-    public String getEruby() {
-        return eruby;
-    }
-
-    public void setEruby(String eruby) {
-        this.eruby = eruby;
-    }
-
-    public String getSourceDocumentName() {
-        return sourceDocumentName;
-    }
-
-    public void setSourceDocumentName(String sourceDocumentName) {
-        this.sourceDocumentName = sourceDocumentName;
-    }
-
-    public boolean isEmbedAssets() {
-        return embedAssets;
-    }
-
-    public void setEmbedAssets(boolean embedAssets) {
-        this.embedAssets = embedAssets;
-    }
-
-    public File getProjectDirectory() {
-        return projectDirectory;
-    }
-
-    public void setProjectDirectory(File projectDirectory) {
-        this.projectDirectory = projectDirectory;
-    }
-
-    public File getRootDir() {
-        return rootDir;
-    }
-
-    public void setRootDir(File rootDir) {
-        this.rootDir = rootDir;
-    }
-
-    public String getGemPath() {
-        return gemPath;
-    }
-
-    public void setGemPath(String gemPath) {
-        this.gemPath = gemPath;
-    }
-
-    public File getBaseDir() {
-        return baseDir;
-    }
-
-    public void setBaseDir(File baseDir) {
-        this.baseDir = baseDir;
-    }
-
-    public void setPreserveDirectories(boolean preserveDirectories) {
-        this.preserveDirectories = preserveDirectories;
-    }
-
-    public void setRelativeBaseDir(boolean relativeBaseDir) {
-        this.relativeBaseDir = relativeBaseDir;
-    }
-
-    public List<ExtensionConfiguration> getExtensions() {
-        return extensions;
-    }
-
-    public void setExtensions(List<ExtensionConfiguration> extensions) {
-        this.extensions = extensions;
-    }
-
-    public List<Resource> getResources() {
-        return resources;
-    }
-
-    public void setResources(List<Resource> resources) {
-        this.resources = resources;
-    }
-
-    public boolean isEnableVerbose() {
-        return enableVerbose;
-    }
-
-    public List<String> getRequires() {
-        return requires;
-    }
-
-    public void setEnableVerbose(boolean enableVerbose) {
-        this.enableVerbose = enableVerbose;
-    }
-
-    public boolean isSourcemap() {
-        return sourcemap;
-    }
-
-    public boolean isCatalogAssets() {
-        return catalogAssets;
-    }
-
-    public boolean isTemplateCache() {
-        return templateCache;
-    }
-
-    public List<File> getTemplateDirs() {
-        return templateDirs;
-    }
-
-    public String getAttributesChain() {
-        return attributesChain;
-    }
-
-    public boolean isRelativeBaseDir() {
-        return relativeBaseDir;
-    }
-
-    public boolean isPreserveDirectories() {
-        return preserveDirectories;
     }
 }
