@@ -40,17 +40,17 @@ public class AsciidoctorOptionsFactory {
 
         final AttributesBuilder attributesBuilder = Attributes.builder();
 
-        if (configuration.isEmbedAssets()) {
+        if (configuration.embedAssets) {
             attributesBuilder.linkCss(false);
             attributesBuilder.dataUri(true);
         }
 
         AsciidoctorHelper.addProperties(mavenProject.getProperties(), attributesBuilder);
-        AsciidoctorHelper.addAttributes(configuration.getAttributes(), attributesBuilder);
+        AsciidoctorHelper.addAttributes(configuration.attributes, attributesBuilder);
 
-        if (isNotBlank(configuration.getAttributesChain())) {
-            logger.info("Attributes: {}", configuration.getAttributesChain());
-            attributesBuilder.arguments(configuration.getAttributesChain());
+        if (isNotBlank(configuration.attributesChain)) {
+            logger.info("Attributes: {}", configuration.attributesChain);
+            attributesBuilder.arguments(configuration.attributesChain);
         }
 
         return attributesBuilder.build();
@@ -66,31 +66,31 @@ public class AsciidoctorOptionsFactory {
     OptionsBuilder create(AsciidoctorMojo configuration, MavenProject mavenProject) {
 
         final OptionsBuilder optionsBuilder = Options.builder()
-            .backend(configuration.getBackend())
+            .backend(configuration.backend)
             .safe(SafeMode.UNSAFE)
             .standalone(configuration.standalone)
             .mkDirs(true);
 
-        if (!isBlank(configuration.getEruby()))
-            optionsBuilder.eruby(configuration.getEruby());
+        if (!isBlank(configuration.eruby))
+            optionsBuilder.eruby(configuration.eruby);
 
-        if (configuration.isSourcemap())
+        if (configuration.sourcemap)
             optionsBuilder.option(Options.SOURCEMAP, true);
 
-        if (configuration.isCatalogAssets())
+        if (configuration.catalogAssets)
             optionsBuilder.option(Options.CATALOG_ASSETS, true);
 
-        if (!configuration.isTemplateCache())
+        if (!configuration.templateCache)
             optionsBuilder.option(Options.TEMPLATE_CACHE, false);
 
-        if (configuration.getDoctype() != null)
-            optionsBuilder.docType(configuration.getDoctype());
+        if (configuration.doctype != null)
+            optionsBuilder.docType(configuration.doctype);
 
-        if (configuration.getTemplateEngine() != null)
-            optionsBuilder.templateEngine(configuration.getTemplateEngine());
+        if (configuration.templateEngine != null)
+            optionsBuilder.templateEngine(configuration.templateEngine);
 
-        if (!configuration.getTemplateDirs().isEmpty())
-            optionsBuilder.templateDirs(configuration.getTemplateDirs().toArray(new File[]{}));
+        if (!configuration.templateDirs.isEmpty())
+            optionsBuilder.templateDirs(configuration.templateDirs.toArray(new File[]{}));
 
         final Attributes attributes = createAttributes(configuration, mavenProject);
         return optionsBuilder.attributes(attributes);

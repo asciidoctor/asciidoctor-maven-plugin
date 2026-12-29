@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Replace Netty with the JDK built-in HTTP server in the `http` goal, and remove the `netty-codec-http` dependency (#1161)
   * Accept only local connections in the `http` goal (#1161)
   * Remove the `zip` goal, deprecated since v3.0.0 (#1213)
+  * Remove the getters and setters of the mojos, except `AsciidoctorMojo.setOutputFile`. This does not change the configuration of the goals (#1214)
 
 === Improvements
 
