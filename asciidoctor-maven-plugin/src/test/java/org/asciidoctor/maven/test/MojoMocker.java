@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Properties;
 
 import lombok.SneakyThrows;
-import org.apache.maven.plugin.logging.SystemStreamLog;
 import org.apache.maven.project.MavenProject;
 import org.asciidoctor.maven.AsciidoctorJFactory;
 import org.asciidoctor.maven.AsciidoctorMojo;
@@ -34,7 +33,6 @@ class MojoMocker {
         });
 
         parametersInitializer.initialize(mojo);
-        setVariableValueInObject(mojo, "log", new SystemStreamLog());
         setVariableValueInObject(mojo, "project", mockMavenProject(mavenProperties));
 
         if (logHandler != null)

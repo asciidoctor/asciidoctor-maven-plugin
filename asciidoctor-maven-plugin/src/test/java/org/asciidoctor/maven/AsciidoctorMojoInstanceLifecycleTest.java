@@ -14,7 +14,6 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.spy;
 
 import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.log.Severity;
 import org.asciidoctor.maven.log.FailIf;
@@ -111,8 +110,8 @@ class AsciidoctorMojoInstanceLifecycleTest {
         final List<Asciidoctor> instances = new ArrayList<>();
 
         @Override
-        Asciidoctor create(String gemPath, Log log) throws MojoExecutionException {
-            final Asciidoctor asciidoctor = spy(super.create(gemPath, log));
+        Asciidoctor create(String gemPath) throws MojoExecutionException {
+            final Asciidoctor asciidoctor = spy(super.create(gemPath));
             instances.add(asciidoctor);
             return asciidoctor;
         }

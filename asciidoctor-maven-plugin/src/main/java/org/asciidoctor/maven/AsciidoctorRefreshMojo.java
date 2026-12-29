@@ -29,12 +29,16 @@ import org.asciidoctor.maven.refresh.ResourcesPatternBuilder;
 import org.asciidoctor.maven.refresh.TimeCounter;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 import static org.asciidoctor.maven.sources.SourceDocumentFinder.*;
 
 @Mojo(name = "auto-refresh")
 public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
+
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorRefreshMojo.class);
 
     public static final String PREFIX = AsciidoctorMaven.PREFIX + "refresher.";
 
@@ -68,14 +72,14 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
     protected void doWork() {
         long timeInMillis = TimeCounter.timed(() -> convertAllSources(resourcesProcessor));
-        getLog().info("Converted document(s) in " + timeInMillis + "ms");
+        logger.info("Converted document(s) in {}ms", timeInMillis);
     }
 
     private void convertAllSources(ResourcesProcessor resourcesProcessor) {
         try {
             processAllSources(resourcesProcessor);
         } catch (MojoExecutionException e) {
-            getLog().error(e);
+            logger.error("Could not convert document(s)", e);
         }
     }
 
@@ -83,7 +87,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         try {
             processSources(List.of(sourceFile), EMPTY_RESOURCES_PROCESSOR);
         } catch (MojoExecutionException e) {
-            getLog().error(e);
+            logger.error("Could not convert document: {}", sourceFile.getAbsolutePath(), e);
         }
     }
 
@@ -101,13 +105,13 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
             if ("refresh".equalsIgnoreCase(line)) {
                 doWork();
             } else {
-                getLog().warn("'" + line + "' not understood, available commands are [quit, exit, refresh].");
+                logger.warn("'{}' not understood, available commands are [quit, exit, refresh].", line);
             }
         }
     }
 
     private void showWaitMessage() {
-        getLog().info("Type [exit|quit] to exit and [refresh] to force a manual re-conversion.");
+        logger.info("Type [exit|quit] to exit and [refresh] to force a manual re-conversion.");
     }
 
     protected void stopMonitors() throws MojoExecutionException {
@@ -127,7 +131,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         // TODO avoid duplication with AsciidoctorMojo
         final Optional<File> sourceDirectoryCandidate = findSourceDirectory();
         if (!sourceDirectoryCandidate.isPresent()) {
-            getLog().info("No sourceDirectory found. Skipping processing");
+            logger.info("No sourceDirectory found. Skipping processing");
             return;
         }
         final File sourceDirectory = sourceDirectoryCandidate.get();
@@ -136,7 +140,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
         { // sources monitor
             final FileAlterationObserver observer = createObserver(sourceDirectory, buildSourcesFileFilter());
-            final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this::convertSource, () -> showWaitMessage(), getLog());
+            final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this::convertSource, () -> showWaitMessage());
 
             observer.addListener(listener);
             fileAlterationMonitor.addObserver(observer);
@@ -145,7 +149,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         { // included-sources monitor
             if (isNotBlank(refreshOn)) {
                 final FileAlterationObserver observer = createObserver(sourceDirectory, new RegexFileFilter(refreshOn));
-                final FileAlterationListener listener = new AdditionalSourceFileAlterationListenerAdaptor(() -> convertAllSources(EMPTY_RESOURCES_PROCESSOR), () -> showWaitMessage(), getLog());
+                final FileAlterationListener listener = new AdditionalSourceFileAlterationListenerAdaptor(() -> convertAllSources(EMPTY_RESOURCES_PROCESSOR), () -> showWaitMessage());
 
                 observer.addListener(listener);
                 fileAlterationMonitor.addObserver(observer);
@@ -154,7 +158,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
 
         { // resources monitor
             final FileAlterationObserver observer = createObserver(sourceDirectory, buildResourcesFileFilter());
-            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(createResourcesConfiguration(), sourceDirectory, outputDirectory, () -> showWaitMessage(), getLog());
+            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(createResourcesConfiguration(), sourceDirectory, outputDirectory, () -> showWaitMessage());
 
             observer.addListener(listener);
             fileAlterationMonitor.addObserver(observer);

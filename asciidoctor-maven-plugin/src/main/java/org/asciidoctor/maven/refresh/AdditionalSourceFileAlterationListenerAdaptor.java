@@ -2,23 +2,26 @@ package org.asciidoctor.maven.refresh;
 
 import java.io.File;
 
-import org.apache.maven.plugin.logging.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class AdditionalSourceFileAlterationListenerAdaptor extends AbstractFileAlterationListenerAdaptor {
 
+    private static final Logger logger = LoggerFactory.getLogger(AdditionalSourceFileAlterationListenerAdaptor.class);
+
     private final Runnable sourcesConverter;
 
-    public AdditionalSourceFileAlterationListenerAdaptor(Runnable sourcesConverter, Runnable postAction, Log log) {
-        super(postAction, log);
+    public AdditionalSourceFileAlterationListenerAdaptor(Runnable sourcesConverter, Runnable postAction) {
+        super(postAction);
         this.sourcesConverter = sourcesConverter;
     }
 
     @Override
     synchronized void processFile(File file, String actionName) {
-        getLog().info(String.format("Additional source file %s %s", file.getAbsolutePath(), actionName));
-        getLog().info("Full refresh");
+        logger.info("Additional source file {} {}", file.getAbsolutePath(), actionName);
+        logger.info("Full refresh");
         long timeInMillis = TimeCounter.timed(sourcesConverter);
-        getLog().info("Converted document(s) in " + timeInMillis + "ms");
+        logger.info("Converted document(s) in {}ms", timeInMillis);
     }
 
 }

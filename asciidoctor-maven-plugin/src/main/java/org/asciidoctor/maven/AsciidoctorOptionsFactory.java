@@ -3,7 +3,6 @@ package org.asciidoctor.maven;
 import javax.inject.Singleton;
 import java.io.File;
 
-import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.AttributesBuilder;
@@ -11,6 +10,8 @@ import org.asciidoctor.Options;
 import org.asciidoctor.OptionsBuilder;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.maven.commons.AsciidoctorHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.asciidoctor.maven.commons.StringUtils.isBlank;
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
@@ -26,15 +27,16 @@ import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 @Singleton
 public class AsciidoctorOptionsFactory {
 
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorOptionsFactory.class);
+
     /**
      * Creates an AttributesBuilder instance with the attributes defined in the configuration.
      *
      * @param configuration AsciidoctorMojo containing conversion configuration.
      * @param mavenProject  Current {@link MavenProject} instance.
-     * @param log           The mojo's {@link Log} reference.
      * @return initialized {@link Attributes}.
      */
-    private Attributes createAttributes(AsciidoctorMojo configuration, MavenProject mavenProject, Log log) {
+    private Attributes createAttributes(AsciidoctorMojo configuration, MavenProject mavenProject) {
 
         final AttributesBuilder attributesBuilder = Attributes.builder();
 
@@ -47,7 +49,7 @@ public class AsciidoctorOptionsFactory {
         AsciidoctorHelper.addAttributes(configuration.getAttributes(), attributesBuilder);
 
         if (isNotBlank(configuration.getAttributesChain())) {
-            log.info("Attributes: " + configuration.getAttributesChain());
+            logger.info("Attributes: {}", configuration.getAttributesChain());
             attributesBuilder.arguments(configuration.getAttributesChain());
         }
 
@@ -59,10 +61,9 @@ public class AsciidoctorOptionsFactory {
      *
      * @param configuration AsciidoctorMojo containing conversion configuration.
      * @param mavenProject  Current {@link MavenProject} instance.
-     * @param log           The mojo's {@link Log} reference.
      * @return initialized optionsBuilder.
      */
-    OptionsBuilder create(AsciidoctorMojo configuration, MavenProject mavenProject, Log log) {
+    OptionsBuilder create(AsciidoctorMojo configuration, MavenProject mavenProject) {
 
         final OptionsBuilder optionsBuilder = Options.builder()
             .backend(configuration.getBackend())
@@ -91,7 +92,7 @@ public class AsciidoctorOptionsFactory {
         if (!configuration.getTemplateDirs().isEmpty())
             optionsBuilder.templateDirs(configuration.getTemplateDirs().toArray(new File[]{}));
 
-        final Attributes attributes = createAttributes(configuration, mavenProject, log);
+        final Attributes attributes = createAttributes(configuration, mavenProject);
         return optionsBuilder.attributes(attributes);
     }
 

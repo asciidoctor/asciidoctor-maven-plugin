@@ -3,22 +3,25 @@ package org.asciidoctor.maven.refresh;
 import java.io.File;
 import java.util.function.Consumer;
 
-import org.apache.maven.plugin.logging.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class AsciidoctorConverterFileAlterationListenerAdaptor extends AbstractFileAlterationListenerAdaptor {
 
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorConverterFileAlterationListenerAdaptor.class);
+
     private final Consumer<File> sourceConverter;
 
-    public AsciidoctorConverterFileAlterationListenerAdaptor(Consumer<File> sourceConverter, Runnable postAction, Log log) {
-        super(postAction, log);
+    public AsciidoctorConverterFileAlterationListenerAdaptor(Consumer<File> sourceConverter, Runnable postAction) {
+        super(postAction);
         this.sourceConverter = sourceConverter;
     }
 
     @Override
     synchronized void processFile(File file, String actionName) {
-        getLog().info(String.format("Source file %s %s", file.getAbsolutePath(), actionName));
+        logger.info("Source file {} {}", file.getAbsolutePath(), actionName);
         long timeInMillis = TimeCounter.timed(() -> sourceConverter.accept(file));
-        getLog().info("Converted document in " + timeInMillis + "ms");
+        logger.info("Converted document in {}ms", timeInMillis);
     }
 
 }

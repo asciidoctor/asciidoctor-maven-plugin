@@ -14,6 +14,7 @@ import lombok.SneakyThrows;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
@@ -243,6 +244,46 @@ class AsciidoctorRefreshMojoTest {
         assertThat(FileUtils.readFileToString(target, UTF_8))
             .contains("Wow, this will be auto refreshed");
         assertFilesNotPresentInOutput(docInfoFiles, outputDir);
+
+        // cleanup
+        consoleHolder.input("exit");
+        consoleHolder.release();
+        awaitTermination(mojoThread);
+    }
+
+    @Test
+    void should_log_error_with_cause_when_conversion_fails() throws IOException {
+        // given
+        final ConsoleHolder consoleHolder = ConsoleHolder.start();
+
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File sourceFile = createFileWithContent(srcDir, "sourceFile.adoc", "= Document Title\n\nThis is test, only a test.");
+        final String expectedCause = "Caused by: java.lang.RuntimeException: 'not.a.real.Extension' not found in classpath";
+
+        final ExtensionConfiguration extension = new ExtensionConfiguration();
+        extension.setClassName("not.a.real.Extension");
+
+        // when
+        Thread mojoThread = runMojoAsynchronously(mojo -> {
+            mojo.backend = "html5";
+            mojo.sourceDirectory = srcDir;
+            mojo.outputDirectory = outputDir;
+            mojo.extensions = List.of(extension);
+        });
+
+        // then
+        consoleHolder.awaitForMessage("Could not convert document(s)");
+        consoleHolder.awaitForMessage(expectedCause);
+        consoleHolder.awaitProcessingAllSources();
+
+        // and when
+        FileUtils.write(sourceFile, "= Document Title\n\nWow, this will be auto refreshed !", UTF_8);
+
+        // then
+        consoleHolder.awaitForMessage("Could not convert document: " + sourceFile.getAbsolutePath());
+        consoleHolder.awaitForMessage(expectedCause);
+        consoleHolder.awaitProcessingSource();
 
         // cleanup
         consoleHolder.input("exit");

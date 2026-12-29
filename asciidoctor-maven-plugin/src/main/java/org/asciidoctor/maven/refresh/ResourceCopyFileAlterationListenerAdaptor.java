@@ -6,23 +6,26 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.asciidoctor.maven.resources.ResourcesResolver;
 import org.codehaus.plexus.util.DirectoryScanner;
 import org.codehaus.plexus.util.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.asciidoctor.maven.commons.StringUtils.isBlank;
 
 public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlterationListenerAdaptor {
 
+    private static final Logger logger = LoggerFactory.getLogger(ResourceCopyFileAlterationListenerAdaptor.class);
+
     private final ResourcesConfiguration configuration;
     private final File sourceDirectory;
     private final File outputDirectory;
 
-    public ResourceCopyFileAlterationListenerAdaptor(ResourcesConfiguration configuration, File sourceDirectory, File outputDirectory, Runnable postAction, Log log) {
-        super(postAction, log);
+    public ResourceCopyFileAlterationListenerAdaptor(ResourcesConfiguration configuration, File sourceDirectory, File outputDirectory, Runnable postAction) {
+        super(postAction);
         this.configuration = configuration;
         this.sourceDirectory = sourceDirectory;
         this.outputDirectory = outputDirectory;
@@ -30,7 +33,7 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
 
     @Override
     synchronized void processFile(File file, String actionName) {
-        getLog().info(String.format("Resource file %s %s", file.getAbsolutePath(), actionName));
+        logger.info("Resource file {} {}", file.getAbsolutePath(), actionName);
         long timeInMillis = TimeCounter.timed(() -> {
             try {
                 final List<Resource> matchingResources = findMatchingResources(file);
@@ -62,11 +65,11 @@ public class ResourceCopyFileAlterationListenerAdaptor extends AbstractFileAlter
                 }
 
             } catch (Exception e) {
-                getLog().error("Could not copy file: " + file.getAbsolutePath());
+                logger.error("Could not copy file: {}", file.getAbsolutePath());
             }
         });
 
-        getLog().info("Copied resource in " + timeInMillis + "ms");
+        logger.info("Copied resource in {}ms", timeInMillis);
     }
 
     private boolean containsFile(String[] includedFiles, File basedir, File file) {
