@@ -27,10 +27,11 @@ Each design document with checks has its own test class:
 |---|---|
 | [packages.md](packages.md) | `PackagesArchitectureTest` |
 | [mojos.md](mojos.md) | `MojosArchitectureTest` |
+| [tests.md](tests.md) | `TestsArchitectureTest` |
 
 End the name of each test class with `ArchitectureTest`, and add the class to this table.
 
-The class `PluginClasses` contains the imported classes and the package patterns that the checks share.
+The class `PluginClasses` contains the imported classes (`CLASSES` for the main code and `TEST_CLASSES` for the tests) and the package patterns that the checks share.
 `PluginClasses` has constants for the usual patterns, for example `ROOT_PACKAGE` and `SUBPACKAGES`.
 In a package pattern, `*` is part of one package name, and `..` is any number of packages:
 
