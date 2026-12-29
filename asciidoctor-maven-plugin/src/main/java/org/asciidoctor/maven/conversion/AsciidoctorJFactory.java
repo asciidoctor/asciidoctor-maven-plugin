@@ -1,9 +1,8 @@
-package org.asciidoctor.maven;
+package org.asciidoctor.maven.conversion;
 
 import javax.inject.Singleton;
 import java.io.File;
 
-import org.apache.maven.plugin.MojoExecutionException;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.jruby.AsciidoctorJRuby;
 import org.asciidoctor.jruby.internal.JRubyRuntimeContext;
@@ -23,7 +22,7 @@ public class AsciidoctorJFactory {
 
     private static final Logger logger = LoggerFactory.getLogger(AsciidoctorJFactory.class);
 
-    Asciidoctor create(String gemPath) throws MojoExecutionException {
+    public Asciidoctor create(String gemPath) {
         Asciidoctor asciidoctor;
         // Synchronize to prevent concurrent ServiceLoader access during Asciidoctor instance creation
         // This addresses issue #821: race condition in ServiceLoader when multiple threads create instances
@@ -39,23 +38,7 @@ public class AsciidoctorJFactory {
             }
         }
 
-        Ruby rubyInstance = null;
-        try {
-            rubyInstance = (Ruby) JRubyRuntimeContext.class.getMethod("get")
-                .invoke(null);
-        } catch (NoSuchMethodException e) {
-            if (rubyInstance == null) {
-                try {
-                    rubyInstance = (Ruby) JRubyRuntimeContext.class.getMethod("get", Asciidoctor.class).invoke(null, asciidoctor);
-                } catch (Exception e1) {
-                    throw new MojoExecutionException("Failed to invoke get(AsciiDoctor) for JRubyRuntimeContext", e1);
-                }
-
-            }
-        } catch (Exception e) {
-            throw new MojoExecutionException("Failed to invoke get for JRubyRuntimeContext", e);
-        }
-
+        Ruby rubyInstance = JRubyRuntimeContext.get(asciidoctor);
         String gemHome = rubyInstance.evalScriptlet("ENV['GEM_HOME']").toString();
         String gemHomeExpected = (gemPath == null || "".equals(gemPath)) ? "" : gemPath.split(java.io.File.pathSeparator)[0];
 

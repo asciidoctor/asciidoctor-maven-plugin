@@ -18,6 +18,7 @@ import lombok.SneakyThrows;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.asciidoctor.maven.conversion.AsciidoctorJFactory;
 import org.asciidoctor.maven.conversion.AttributesConfiguration;
 import org.asciidoctor.maven.conversion.OptionsConfiguration;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;

@@ -1,6 +1,5 @@
-package org.asciidoctor.maven;
+package org.asciidoctor.maven.conversion;
 
-import org.apache.maven.plugin.MojoExecutionException;
 import org.asciidoctor.Asciidoctor;
 import org.junit.jupiter.api.Test;
 

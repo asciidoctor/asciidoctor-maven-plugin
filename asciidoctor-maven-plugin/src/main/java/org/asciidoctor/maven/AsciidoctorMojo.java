@@ -24,6 +24,7 @@ import org.apache.maven.project.MavenProject;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.OptionsBuilder;
+import org.asciidoctor.maven.conversion.AsciidoctorJFactory;
 import org.asciidoctor.maven.conversion.AsciidoctorOptionsFactory;
 import org.asciidoctor.maven.conversion.AttributesConfiguration;
 import org.asciidoctor.maven.conversion.OptionsConfiguration;
