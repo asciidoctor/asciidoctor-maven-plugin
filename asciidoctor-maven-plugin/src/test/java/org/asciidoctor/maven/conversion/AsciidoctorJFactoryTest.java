@@ -26,8 +26,8 @@ class AsciidoctorJFactoryTest {
         String normalizedGemPath = gemPath.getPath().replace('\\', '/');
 
         try (Asciidoctor asciidoctor = factory.create(gemPath.getPath())) {
-            assertThat(JRubyRuntimeContext.get(asciidoctor).evalScriptlet("ENV['GEM_HOME']").toString())
-                .isEqualTo(normalizedGemPath);
+            assertThat(JRubyRuntimeContext.get(asciidoctor).evalScriptlet("ENV['GEM_HOME']"))
+                .hasToString(normalizedGemPath);
         }
     }
 }
