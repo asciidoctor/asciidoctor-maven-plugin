@@ -8,7 +8,7 @@ import lombok.SneakyThrows;
 import org.apache.maven.project.MavenProject;
 import org.asciidoctor.maven.AsciidoctorJFactory;
 import org.asciidoctor.maven.AsciidoctorMojo;
-import org.asciidoctor.maven.AsciidoctorOptionsFactory;
+import org.asciidoctor.maven.conversion.AsciidoctorOptionsFactory;
 import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.resources.CopyResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;

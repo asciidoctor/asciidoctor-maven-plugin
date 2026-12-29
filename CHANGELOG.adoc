@@ -48,6 +48,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Rename the package `process` to `sources` (#1221)
   * Use SLF4J loggers in place of `Mojo.getLog()` (#976)
   * Add ArchUnit checks for the use of the test libraries (#1233)
+  * Move `AsciidoctorOptionsFactory` to the new `conversion` package, and remove its dependency on the mojo and `MavenProject` (#1231)
 
 === Documentation
 

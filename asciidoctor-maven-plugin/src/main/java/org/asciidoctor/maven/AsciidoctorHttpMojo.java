@@ -6,6 +6,7 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.asciidoctor.maven.conversion.AsciidoctorOptionsFactory;
 import org.asciidoctor.maven.http.AsciidoctorHttpServer;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;

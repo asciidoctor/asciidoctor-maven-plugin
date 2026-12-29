@@ -18,6 +18,8 @@ import lombok.SneakyThrows;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.asciidoctor.maven.conversion.AttributesConfiguration;
+import org.asciidoctor.maven.conversion.OptionsConfiguration;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
 import org.asciidoctor.maven.test.TestUtils;
@@ -1020,6 +1022,47 @@ class AsciidoctorMojoTest {
 
         // cleanup
         consoleHolder.release();
+    }
+
+    @Test
+    void should_create_options_configuration_from_parameters() {
+        AsciidoctorMojo mojo = mockAsciidoctorMojo();
+        mojo.backend = "docbook5";
+        mojo.doctype = "book";
+        mojo.eruby = "erubis";
+        mojo.standalone = false;
+        mojo.sourcemap = true;
+        mojo.catalogAssets = false;
+        mojo.templateDirs = List.of(new File("templates"));
+        mojo.templateEngine = "slim";
+        mojo.templateCache = true;
+
+        OptionsConfiguration configuration = mojo.createOptionsConfiguration();
+
+        Assertions.assertThat(configuration.backend()).isEqualTo("docbook5");
+        Assertions.assertThat(configuration.doctype()).isEqualTo("book");
+        Assertions.assertThat(configuration.eruby()).isEqualTo("erubis");
+        Assertions.assertThat(configuration.standalone()).isFalse();
+        Assertions.assertThat(configuration.sourcemap()).isTrue();
+        Assertions.assertThat(configuration.catalogAssets()).isFalse();
+        Assertions.assertThat(configuration.templateDirs()).containsExactly(new File("templates"));
+        Assertions.assertThat(configuration.templateEngine()).isEqualTo("slim");
+        Assertions.assertThat(configuration.templateCache()).isTrue();
+    }
+
+    @Test
+    void should_create_attributes_configuration_from_parameters() {
+        AsciidoctorMojo mojo = mockAsciidoctorMojo(Map.of("property", "property-value"));
+        mojo.embedAssets = true;
+        mojo.attributes = Map.of("toc", "left");
+        mojo.attributesChain = "icons=font";
+
+        AttributesConfiguration configuration = mojo.createAttributesConfiguration();
+
+        Assertions.assertThat(configuration.embedAssets()).isTrue();
+        Assertions.assertThat(configuration.attributes()).containsOnly(Assertions.entry("toc", "left"));
+        Assertions.assertThat(configuration.attributesChain()).isEqualTo("icons=font");
+        Assertions.assertThat(configuration.projectProperties()).containsOnly(Assertions.entry("property", "property-value"));
     }
 
     private static AsciidoctorMojo mockAsciidoctorMojo() {
