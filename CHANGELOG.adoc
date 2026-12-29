@@ -47,6 +47,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Add ArchUnit to check the architecture rules in the unit tests (#1221)
   * Rename the package `process` to `sources` (#1221)
   * Use SLF4J loggers in place of `Mojo.getLog()` (#976)
+  * Add ArchUnit checks for the use of the test libraries (#1233)
 
 === Documentation
 
