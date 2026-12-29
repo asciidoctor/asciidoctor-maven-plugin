@@ -3,6 +3,8 @@ package org.asciidoctor.maven.architecture;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.project.MavenProject;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
@@ -49,30 +51,35 @@ class PackagesArchitectureTest {
     }
 
     @Test
-    void subpackages_should_not_use_maven_exceptions() {
-        noClasses()
-            .that().resideInAPackage(SUBPACKAGES)
-            .should().dependOnClassesThat(resideInAPackage("org.apache.maven..").and(assignableTo(Throwable.class)))
-            .because("the mojos connect Maven with the other classes, and handle the Maven exceptions")
-            .check(CLASSES);
-    }
-
-    @Test
-    void mojos_should_reside_in_the_root_package() {
-        classes()
-            .that().areAnnotatedWith(Mojo.class)
-            .should().resideInAPackage(ROOT_PACKAGE)
-            .because("the package identifies the mojos, and the mojos use package-private methods")
-            .check(CLASSES);
-    }
-
-    @Test
     void subpackages_should_have_a_package_info() {
         classes()
             .that().resideInAPackage(SUBPACKAGES)
             .should(resideInAPackageWithPackageInfo())
             .because("the package-info.java file describes the responsibility of the package")
             .check(CLASSES);
+    }
+
+    @Nested
+    class MavenDependencies {
+
+        @Test
+        void subpackages_should_not_use_maven_exceptions() {
+            noClasses()
+                .that().resideInAPackage(SUBPACKAGES)
+                .should().dependOnClassesThat(resideInAPackage("org.apache.maven..").and(assignableTo(Throwable.class)))
+                .because("the mojos connect Maven with the other classes, and handle the Maven exceptions")
+                .check(CLASSES);
+        }
+
+        @Test
+        void subpackages_should_not_depend_on_the_maven_project() {
+            noClasses()
+                .that().resideInAPackage(SUBPACKAGES)
+                .and().resideOutsideOfPackage(SITE_PACKAGE)
+                .should().dependOnClassesThat().areAssignableTo(MavenProject.class)
+                .because("a class receives only what it needs, and not the full Maven project")
+                .check(CLASSES);
+        }
     }
 
     private static ArchCondition<JavaClass> resideInAPackageWithPackageInfo() {

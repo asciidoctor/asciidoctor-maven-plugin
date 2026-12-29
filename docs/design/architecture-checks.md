@@ -13,23 +13,32 @@ Add a check when all these conditions are true:
   If it is not, add it there first.
 - The rule is about the structure of the code: packages, dependencies, annotations, visibility or names.
 - The result is always clear: a class obeys the rule or breaks it.
-  A rule that needs an opinion, for example "each package has one responsibility", stays only in the documents.
+  A rule that needs an opinion, for example "packages have one responsibility", stays only in the documents.
 
 Do not use a check to test the behavior of a class.
 Write a usual unit test for that.
 
-## Where to put it
+## Code conventions
 
 Put the checks of `asciidoctor-maven-plugin` in the test package `org.asciidoctor.maven.architecture`.
-Each design document has its own test class:
+Each design document with checks has its own test class:
 
 | Rules in | Test class |
 |---|---|
 | [packages.md](packages.md) | `PackagesArchitectureTest` |
-| [classes.md](classes.md) | `ClassesArchitectureTest` |
+| [mojos.md](mojos.md) | `MojosArchitectureTest` |
 
-If you add a test class, end its name with `ArchitectureTest`, and add it to this table.
+All test class end its name with `ArchitectureTest`, add it to this table.
+
 The class `PluginClasses` contains the imported classes and the package patterns that the checks share.
+`PluginClasses` has constants for the usual patterns, for example `ROOT_PACKAGE` and `SUBPACKAGES`.
+In a package pattern, `*` is part of one package name, and `..` is any number of packages:
+
+| Pattern | Packages |
+|---|---|
+| `org.asciidoctor.maven` | Only the root package |
+| `org.asciidoctor.maven..` | The root package and all its subpackages |
+| `org.asciidoctor.maven.*..` | Only the subpackages |
 
 Write one `@Test` method for each rule, so that a failure shows which rule is broken.
 
@@ -40,35 +49,6 @@ The other modules do not have checks.
 To add the first check to a different module, add the `archunit` dependency with `test` scope to its POM, and use the same structure there.
 
 ## How to write a check
-
-1. Import the classes.
-   `PluginClasses` does this one time, in the `CLASSES` constant, and all the checks use it.
-   The constant does not include the test classes, but it includes the classes of `asciidoctor-maven-commons`, because they are also in `org.asciidoctor.maven`.
-2. Select the classes with `classes()` or `noClasses()`, and `that()`.
-3. Set the condition with `should()`.
-4. Give the reason with `because`.
-   The failure message shows it, so write why the rule exists, and do not repeat the condition.
-5. Run the rule with `check(CLASSES)`.
-
-```java
-@Test
-void subpackages_should_not_depend_on_mojos() {
-    noClasses()
-        .that().resideInAPackage(SUBPACKAGES)
-        .should().dependOnClassesThat().areAnnotatedWith(Mojo.class)
-        .because("the mojos are the entry point, and the other packages must not know them")
-        .check(CLASSES);
-}
-```
-
-`PluginClasses` has constants for the usual patterns, for example `ROOT_PACKAGE` and `SUBPACKAGES`.
-In a package pattern, `*` is part of one package name, and `..` is any number of packages:
-
-| Pattern | Packages |
-|---|---|
-| `org.asciidoctor.maven` | Only the root package |
-| `org.asciidoctor.maven..` | The root package and all its subpackages |
-| `org.asciidoctor.maven.*..` | Only the subpackages |
 
 The [ArchUnit user guide](https://www.archunit.org/userguide/html/000_Index.html) describes all the conditions.
 

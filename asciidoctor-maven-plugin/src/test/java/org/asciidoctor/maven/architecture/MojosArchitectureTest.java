@@ -1,30 +1,30 @@
 package org.asciidoctor.maven.architecture;
 
+import java.util.stream.Stream;
+
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaFieldAccess.AccessType;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
-import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.asciidoctor.maven.architecture.PluginClasses.CLASSES;
-import static org.asciidoctor.maven.architecture.PluginClasses.SITE_PACKAGE;
-import static org.asciidoctor.maven.architecture.PluginClasses.SUBPACKAGES;
+import static org.asciidoctor.maven.architecture.PluginClasses.ROOT_PACKAGE;
 
-class ClassesArchitectureTest {
+class MojosArchitectureTest {
 
     @Test
-    void subpackages_should_not_depend_on_the_maven_project() {
-        noClasses()
-            .that().resideInAPackage(SUBPACKAGES)
-            .and().resideOutsideOfPackage(SITE_PACKAGE)
-            .should().dependOnClassesThat().areAssignableTo(MavenProject.class)
-            .because("a class receives only what it needs, and not the full Maven project")
+    void mojos_should_reside_in_the_root_package() {
+        classes()
+            .that().areAnnotatedWith(Mojo.class)
+            .should().resideInAPackage(ROOT_PACKAGE)
+            .because("the package identifies the mojos, and the mojos use package-private methods")
             .check(CLASSES);
     }
 
@@ -34,6 +34,15 @@ class ClassesArchitectureTest {
             .that().areAnnotatedWith(Parameter.class)
             .should(onlyBeSetByConstructorsOrTheirSetter())
             .because("the mojo is only input data, and its values must not be modified")
+            .check(CLASSES);
+    }
+
+    @Test
+    void mojo_parameter_setters_should_not_be_called() {
+        fields()
+            .that().areAnnotatedWith(Parameter.class)
+            .should(notHaveTheirSetterCalled())
+            .because("only Maven sets the values of the mojo")
             .check(CLASSES);
     }
 
@@ -49,10 +58,25 @@ class ClassesArchitectureTest {
         };
     }
 
+    private static ArchCondition<JavaField> notHaveTheirSetterCalled() {
+        return new ArchCondition<>("not have their setter called") {
+            @Override
+            public void check(JavaField field, ConditionEvents events) {
+                field.getOwner().getMethods().stream()
+                    .filter(method -> method.getName().equals(setterName(field)))
+                    .flatMap(method -> Stream.concat(method.getCallsOfSelf().stream(), method.getReferencesToSelf().stream()))
+                    .forEach(access -> events.add(SimpleConditionEvent.violated(field, access.getDescription())));
+            }
+        };
+    }
+
     private static boolean isConstructorOrSetter(JavaCodeUnit origin, JavaField field) {
-        String name = field.getName();
-        String setter = "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
         return origin.getOwner().equals(field.getOwner())
-            && (origin.isConstructor() || origin.getName().equals(setter));
+            && (origin.isConstructor() || origin.getName().equals(setterName(field)));
+    }
+
+    private static String setterName(JavaField field) {
+        String name = field.getName();
+        return "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 }

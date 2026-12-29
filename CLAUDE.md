@@ -21,6 +21,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 - Minimize third-party dependencies. Use the JDK or the current dependencies of the project when possible.
 - Before you add or move a class, or add a dependency between packages, read [packages.md](docs/design/packages.md).
 - Before you add a class or a method, read [classes.md](docs/design/classes.md).
+- Before you add or change a mojo, read [mojos.md](docs/design/mojos.md).
 - Before you change a goal, a parameter, an option of the site modules, the output or a `public` class, read [compatibility.md](docs/design/compatibility.md).
 - Before you add or change an architecture check, read [architecture-checks.md](docs/design/architecture-checks.md).
 
