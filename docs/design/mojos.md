@@ -18,6 +18,11 @@ Do not move a mojo to a different package, and add each new mojo to this one:
 
 Test: `mojos_should_reside_in_the_root_package`
 
+Do not add other classes to this package.
+The only exception is `AsciidoctorMaven`, which contains the prefix that the parameters of the mojos share.
+
+Test: `root_package_should_only_contain_mojos`
+
 ## Mojos are only input data
 
 The mojos read the Maven parameters, and they are only input data: never modify the values of a mojo.
