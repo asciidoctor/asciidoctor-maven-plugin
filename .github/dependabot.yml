@@ -29,6 +29,7 @@ updates:
           - "org.mockito:*"
           - "org.projectlombok:*"
           - "com.microsoft.playwright:*"
+          - "com.tngtech.archunit:*"
       maven-components:
         patterns:
           - "org.apache.maven:*"

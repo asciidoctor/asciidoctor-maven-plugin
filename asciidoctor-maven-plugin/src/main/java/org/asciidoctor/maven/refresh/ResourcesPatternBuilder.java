@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 import static org.asciidoctor.maven.commons.StringUtils.isBlank;
 import static org.asciidoctor.maven.resources.ResourcesResolver.IGNORED_FILE_NAMES;
-import static org.asciidoctor.maven.process.SourceDocumentFinder.ASCIIDOC_FILE_EXTENSIONS_REG_EXP;
+import static org.asciidoctor.maven.sources.SourceDocumentFinder.ASCIIDOC_FILE_EXTENSIONS_REG_EXP;
 
 /**
  * Builds regular expression to include all valid resources, as well as exclude invalid ones

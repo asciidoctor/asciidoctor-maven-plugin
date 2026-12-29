@@ -1,4 +1,4 @@
-package org.asciidoctor.maven.process;
+package org.asciidoctor.maven.sources;
 
 import java.io.File;
 import java.nio.file.Paths;

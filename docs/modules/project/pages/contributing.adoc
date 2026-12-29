@@ -43,6 +43,9 @@ Tests are run simply by:
 
 Or any of the other goals which run tests.
 
+The unit tests include architecture checks, written with https://www.archunit.org[ArchUnit].
+To add a new check, read https://github.com/asciidoctor/asciidoctor-maven-plugin/blob/main/docs/design/architecture-checks.md[Architecture checks].
+
 Integration tests under `src/it` are run using link:https://maven.apache.org/plugins/maven-invoker-plugin/[maven-invoker-plugin] and the `run-its` profile.
 To run only the integration tests, without the unit tests, use:
 

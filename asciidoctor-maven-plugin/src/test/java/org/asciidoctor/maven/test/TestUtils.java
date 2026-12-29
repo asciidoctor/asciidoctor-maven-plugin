@@ -14,7 +14,7 @@ import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.resources.Resource;
 
 import static java.util.Collections.singletonList;
-import static org.asciidoctor.maven.process.SourceDocumentFinder.STANDARD_FILE_EXTENSIONS_PATTERN;
+import static org.asciidoctor.maven.sources.SourceDocumentFinder.STANDARD_FILE_EXTENSIONS_PATTERN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestUtils {
