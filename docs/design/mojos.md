@@ -14,9 +14,14 @@ All the mojos must stay in the package `org.asciidoctor.maven`.
 Do not move a mojo to a different package, and add each new mojo to this one:
 
 - The [rules for the packages](packages.md#dependencies-go-in-one-direction) use the package to identify the mojos.
-- The mojos use package-private methods, for example `AsciidoctorJFactory.create` and `AsciidoctorMojo.createResourcesConfiguration`.
+- The mojos use package-private methods, for example `AsciidoctorMojo.createResourcesConfiguration`.
 
 Test: `mojos_should_reside_in_the_root_package`
+
+Do not add other classes to this package.
+The only exception is `AsciidoctorMaven`, which contains the prefix that the parameters of the mojos share.
+
+Test: `root_package_should_only_contain_mojos`
 
 ## Mojos are only input data
 

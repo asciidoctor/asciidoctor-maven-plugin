@@ -10,6 +10,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.asciidoctor.maven.AsciidoctorMaven;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -25,6 +26,17 @@ class MojosArchitectureTest {
             .that().areAnnotatedWith(Mojo.class)
             .should().resideInAPackage(ROOT_PACKAGE)
             .because("the package identifies the mojos, and the mojos use package-private methods")
+            .check(CLASSES);
+    }
+
+    @Test
+    void root_package_should_only_contain_mojos() {
+        classes()
+            .that().resideInAPackage(ROOT_PACKAGE)
+            .and().areTopLevelClasses()
+            .and().doNotBelongToAnyOf(AsciidoctorMaven.class)
+            .should().beAnnotatedWith(Mojo.class)
+            .because("the root package is only for the mojos, and the other classes have their own packages")
             .check(CLASSES);
     }
 
