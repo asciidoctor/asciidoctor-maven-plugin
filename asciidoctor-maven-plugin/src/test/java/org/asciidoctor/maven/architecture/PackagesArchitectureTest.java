@@ -2,12 +2,12 @@ package org.asciidoctor.maven.architecture;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
@@ -52,7 +52,7 @@ class PackagesArchitectureTest {
     void subpackages_should_not_use_maven_exceptions() {
         noClasses()
             .that().resideInAPackage(SUBPACKAGES)
-            .should().dependOnClassesThat().belongToAnyOf(MojoExecutionException.class, MojoFailureException.class)
+            .should().dependOnClassesThat(resideInAPackage("org.apache.maven..").and(assignableTo(Throwable.class)))
             .because("the mojos connect Maven with the other classes, and handle the Maven exceptions")
             .check(CLASSES);
     }

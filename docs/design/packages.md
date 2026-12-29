@@ -33,7 +33,9 @@ If you change them or add a package, update `PackagesArchitectureTest` in the sa
 ## The mojos connect Maven with the other classes
 
 The mojos read the Maven parameters, and they handle the Maven exceptions.
-The actions that they give to other classes do not throw checked Maven exceptions.
+The other packages do not throw, catch or declare any Maven exceptions (`org.apache.maven`), checked or unchecked.
+If a mojo gives a lambda to another class, for example a `Runnable`, the mojo catches the Maven exceptions inside the lambda.
+An [architecture check](architecture-checks.md) enforces this rule for the code of the other packages.
 
 All the mojos must stay in the package `org.asciidoctor.maven`.
 Do not move a mojo to a different package, and add each new mojo to this one.
