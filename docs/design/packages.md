@@ -31,6 +31,7 @@ These are the rules for the dependencies between packages:
    | `refresh` | `sources`, `resources` |
    | `sources` | No other package of the plugin |
    | `resources` | No other package of the plugin |
+   | `conversion` | No other package of the plugin |
    | `extensions` | No other package of the plugin |
    | `http` | No other package of the plugin |
 

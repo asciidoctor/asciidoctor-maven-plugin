@@ -24,6 +24,9 @@ import org.apache.maven.project.MavenProject;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.OptionsBuilder;
+import org.asciidoctor.maven.conversion.AsciidoctorOptionsFactory;
+import org.asciidoctor.maven.conversion.AttributesConfiguration;
+import org.asciidoctor.maven.conversion.OptionsConfiguration;
 import org.asciidoctor.maven.extensions.AsciidoctorJExtensionRegistry;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.extensions.ExtensionRegistry;
@@ -239,7 +242,7 @@ public class AsciidoctorMojo extends AbstractMojo {
                 }
             }
 
-            OptionsBuilder optionsBuilder = asciidoctorOptionsFactory.create(this, project);
+            OptionsBuilder optionsBuilder = asciidoctorOptionsFactory.create(createOptionsConfiguration(), createAttributesConfiguration());
 
             // Copy output resources
             final File sourceDir = sourceDirectoryCandidate.get();
@@ -274,6 +277,27 @@ public class AsciidoctorMojo extends AbstractMojo {
                 asciidoctor.unregisterLogHandler(memoryLogHandler);
             }
         }
+    }
+
+    OptionsConfiguration createOptionsConfiguration() {
+        return new OptionsConfiguration(
+            backend,
+            doctype,
+            eruby,
+            standalone,
+            sourcemap,
+            catalogAssets,
+            templateDirs,
+            templateEngine,
+            templateCache);
+    }
+
+    AttributesConfiguration createAttributesConfiguration() {
+        return new AttributesConfiguration(
+            embedAssets,
+            attributes,
+            attributesChain,
+            project.getProperties());
     }
 
     ResourcesConfiguration createResourcesConfiguration() {
