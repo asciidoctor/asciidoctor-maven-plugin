@@ -16,14 +16,20 @@ Do not move a mojo to a different package, and add each new mojo to this one:
 - The [rules for the packages](packages.md#dependencies-go-in-one-direction) use the package to identify the mojos.
 - The mojos use package-private methods, for example `AsciidoctorJFactory.create` and `AsciidoctorMojo.createResourcesConfiguration`.
 
+Test: `mojos_should_reside_in_the_root_package`
+
 ## Mojos are only input data
 
 The mojos read the Maven parameters, and they are only input data: never modify the values of a mojo.
 Make a copy or a transformation of a value before you pass it to a different class.
 
+Test: `mojo_parameters_should_only_be_set_by_their_setters`
+
 ## Only Maven calls the setters
 
 Do not call the setters of the parameters from the code of the plugin.
+
+Test: `mojo_parameter_setters_should_not_be_called`
 
 ## Mojos handle the Maven exceptions
 

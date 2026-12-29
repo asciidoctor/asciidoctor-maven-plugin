@@ -28,7 +28,7 @@ Each design document with checks has its own test class:
 | [packages.md](packages.md) | `PackagesArchitectureTest` |
 | [mojos.md](mojos.md) | `MojosArchitectureTest` |
 
-All test class end its name with `ArchitectureTest`, add it to this table.
+End the name of each test class with `ArchitectureTest`, and add the class to this table.
 
 The class `PluginClasses` contains the imported classes and the package patterns that the checks share.
 `PluginClasses` has constants for the usual patterns, for example `ROOT_PACKAGE` and `SUBPACKAGES`.
@@ -41,6 +41,8 @@ In a package pattern, `*` is part of one package name, and `..` is any number of
 | `org.asciidoctor.maven.*..` | Only the subpackages |
 
 Write one `@Test` method for each rule, so that a failure shows which rule is broken.
+In the design document, add a `Test:` line with the name of the method below the rule.
+A rule without this line has no test.
 
 Use the core library (`archunit`) with the JUnit `@Test` annotation.
 Do not add `archunit-junit5`: without it, the checks do not depend on the JUnit version.

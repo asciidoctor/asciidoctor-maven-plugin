@@ -13,21 +13,28 @@ If you change a rule or add a package, update `PackagesArchitectureTest` in the 
 
 The mojos (`org.asciidoctor.maven`) are the entry point.
 They create the other classes and call them.
-The other packages do not know the mojos.
+These are the rules for the dependencies between packages:
 
-NOTE: Relationships below are WIP and must be updated in future refactors.
+1. The other packages do not know the mojos.
 
-Any package can depend on `commons`.
-The table shows the other permitted dependencies:
+   Test: `subpackages_should_not_depend_on_mojos`
 
-| Package | Can depend on |
-|---|---|
-| `org.asciidoctor.maven` (mojos) | All the packages |
-| `refresh` | `sources`, `resources` |
-| `sources` | No other package of the plugin |
-| `resources` | No other package of the plugin |
-| `extensions` | No other package of the plugin |
-| `http` | No other package of the plugin |
+2. A package depends only on the packages that are permitted.
+   Any package can depend on `commons`.
+   The table shows the other permitted dependencies:
+
+   NOTE: Relationships below are WIP and must be updated in future refactors.
+
+   | Package | Can depend on |
+   |---|---|
+   | `org.asciidoctor.maven` (mojos) | All the packages |
+   | `refresh` | `sources`, `resources` |
+   | `sources` | No other package of the plugin |
+   | `resources` | No other package of the plugin |
+   | `extensions` | No other package of the plugin |
+   | `http` | No other package of the plugin |
+
+   Test: `packages_should_only_depend_on_the_permitted_packages`
 
 ## Packages do not depend on Maven
 
@@ -36,8 +43,12 @@ These are the rules for the other packages:
 
 1. The other packages do not throw, catch or declare any Maven exceptions (`org.apache.maven`), checked or unchecked.
 
+   Test: `subpackages_should_not_use_maven_exceptions`
+
 2. The other packages do not use `MavenProject`.
    The mojo gives them only the values that they need.
+
+   Test: `subpackages_should_not_depend_on_the_maven_project`
 
 ## Packages have one responsibility
 
@@ -49,6 +60,9 @@ Keep the classes of a package cohesive:
 - If a class does not agree with it, put the class in a different package.
   Do not make the description wider only to include the class.
 - If you add a package, add its `package-info.java` file with its responsibility.
+
+  Test: `subpackages_should_have_a_package_info`
+
 - If you change the responsibility of a package, update its `package-info.java` file in the same change.
 
 ## Packages define whole features
