@@ -38,7 +38,14 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 
 - JUnit: the `main` branch uses the latest stable JUnit version. Do not use milestone or release candidate versions.
 - AssertJ: use AssertJ for all assertions. Do not use other assertion libraries, for example Hamcrest or the JUnit assertions (`org.junit.jupiter.api.Assertions`).
+
+  Test: `tests_should_not_use_other_assertion_libraries`
+
 - ArchUnit: use it only for the architecture checks. These checks use the `check` method of ArchUnit, not AssertJ.
+
+  Tests: `only_architecture_checks_should_use_archunit` and `architecture_checks_should_not_use_assertj`
+
+The checks are in `TestsArchitectureTest`, see [architecture-checks.md](docs/design/architecture-checks.md).
 
 ### Run the tests
 

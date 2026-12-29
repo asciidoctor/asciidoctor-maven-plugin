@@ -9,7 +9,7 @@ The checks use [ArchUnit](https://www.archunit.org), a library that reads the co
 
 Add a check when all these conditions are true:
 
-- The rule is in the design documents, for example in [packages.md](packages.md).
+- The rule is in the design documents, for example in [packages.md](packages.md), or in the test rules of [CLAUDE.md](../../CLAUDE.md#libraries).
   If it is not, add it there first.
 - The rule is about the structure of the code: packages, dependencies, annotations, visibility or names.
 - The result is always clear: a class obeys the rule or breaks it.
@@ -27,10 +27,11 @@ Each design document with checks has its own test class:
 |---|---|
 | [packages.md](packages.md) | `PackagesArchitectureTest` |
 | [mojos.md](mojos.md) | `MojosArchitectureTest` |
+| [CLAUDE.md](../../CLAUDE.md#libraries), for the test libraries | `TestsArchitectureTest` |
 
 End the name of each test class with `ArchitectureTest`, and add the class to this table.
 
-The class `PluginClasses` contains the imported classes and the package patterns that the checks share.
+The class `PluginClasses` contains the imported classes (`CLASSES` for the main code and `TEST_CLASSES` for the tests) and the package patterns that the checks share.
 `PluginClasses` has constants for the usual patterns, for example `ROOT_PACKAGE` and `SUBPACKAGES`.
 In a package pattern, `*` is part of one package name, and `..` is any number of packages:
 
