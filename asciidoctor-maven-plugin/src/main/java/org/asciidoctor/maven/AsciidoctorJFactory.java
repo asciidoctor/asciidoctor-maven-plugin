@@ -4,11 +4,12 @@ import javax.inject.Singleton;
 import java.io.File;
 
 import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.jruby.AsciidoctorJRuby;
 import org.asciidoctor.jruby.internal.JRubyRuntimeContext;
 import org.jruby.Ruby;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Creates an {@link Asciidoctor} instance taking into consideration the project's
@@ -20,7 +21,9 @@ import org.jruby.Ruby;
 @Singleton
 public class AsciidoctorJFactory {
 
-    Asciidoctor create(String gemPath, Log log) throws MojoExecutionException {
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorJFactory.class);
+
+    Asciidoctor create(String gemPath) throws MojoExecutionException {
         Asciidoctor asciidoctor;
         // Synchronize to prevent concurrent ServiceLoader access during Asciidoctor instance creation
         // This addresses issue #821: race condition in ServiceLoader when multiple threads create instances
@@ -57,7 +60,7 @@ public class AsciidoctorJFactory {
         String gemHomeExpected = (gemPath == null || "".equals(gemPath)) ? "" : gemPath.split(java.io.File.pathSeparator)[0];
 
         if (!"".equals(gemHome) && !gemHomeExpected.equals(gemHome)) {
-            log.warn("Using inherited external environment to resolve gems (" + gemHome + "), i.e. build is platform dependent!");
+            logger.warn("Using inherited external environment to resolve gems ({}), i.e. build is platform dependent!", gemHome);
         }
 
         return asciidoctor;

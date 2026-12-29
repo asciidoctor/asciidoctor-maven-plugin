@@ -38,17 +38,19 @@ These are the rules for the dependencies between packages:
 
 ## Packages do not depend on Maven
 
-Only the mojos read the Maven parameters and handle the Maven exceptions, see [mojos.md](mojos.md).
+Only the mojos use the Maven API (`org.apache.maven`), see [mojos.md](mojos.md).
 These are the rules for the other packages:
 
 1. The other packages do not throw, catch or declare any Maven exceptions (`org.apache.maven`), checked or unchecked.
 
    Test: `subpackages_should_not_use_maven_exceptions`
 
-2. The other packages do not use `MavenProject`.
-   The mojo gives them only the values that they need.
+2. The other packages do not use any other Maven type, for example:
 
-   Test: `subpackages_should_not_depend_on_the_maven_project`
+   - `MavenProject`: the mojo gives the other classes only the values that they need.
+   - The Maven logger (`Log`): use an SLF4J logger in each class.
+
+   Test: `subpackages_should_not_depend_on_maven_components`
 
 ## Packages have one responsibility
 

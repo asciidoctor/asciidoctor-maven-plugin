@@ -3,7 +3,6 @@ package org.asciidoctor.maven.architecture;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.lang.ArchCondition;
 import org.apache.maven.plugins.annotations.Mojo;
-import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -72,12 +71,12 @@ class PackagesArchitectureTest {
         }
 
         @Test
-        void subpackages_should_not_depend_on_the_maven_project() {
+        void subpackages_should_not_depend_on_maven_components() {
             noClasses()
                 .that().resideInAPackage(SUBPACKAGES)
                 .and().resideOutsideOfPackage(SITE_PACKAGE)
-                .should().dependOnClassesThat().areAssignableTo(MavenProject.class)
-                .because("a class receives only what it needs, and not the full Maven project")
+                .should().dependOnClassesThat().resideInAPackage("org.apache.maven..")
+                .because("the mojos connect Maven with the other classes, and give them only what they need")
                 .check(CLASSES);
         }
     }

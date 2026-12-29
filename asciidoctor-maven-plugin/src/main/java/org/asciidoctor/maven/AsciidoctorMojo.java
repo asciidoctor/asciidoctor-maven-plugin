@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.logging.Logger;
 
 import static org.asciidoctor.maven.sources.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
 
@@ -37,6 +36,8 @@ import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDirectoryFinder;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
@@ -44,6 +45,8 @@ import org.asciidoctor.maven.sources.SourceDocumentFinder;
  */
 @Mojo(name = "process-asciidoc", threadSafe = true)
 public class AsciidoctorMojo extends AbstractMojo {
+
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorMojo.class);
 
     @Parameter(property = AsciidoctorMaven.PREFIX + "sourceDirectory", defaultValue = "${basedir}/" + DEFAULT_SOURCE_DIR)
     protected File sourceDirectory;
@@ -159,7 +162,7 @@ public class AsciidoctorMojo extends AbstractMojo {
 
     protected boolean doSkip() {
         if (skip) {
-            getLog().info("AsciiDoc processing is skipped.");
+            logger.info("AsciiDoc processing is skipped.");
         }
         return skip;
     }
@@ -192,7 +195,7 @@ public class AsciidoctorMojo extends AbstractMojo {
 
         Optional<File> sourceDirectoryCandidate = findSourceDirectory();
         if (!sourceDirectoryCandidate.isPresent()) {
-            getLog().info("No sourceDirectory found. Skipping processing");
+            logger.info("No sourceDirectory found. Skipping processing");
             return;
         }
 
@@ -200,12 +203,12 @@ public class AsciidoctorMojo extends AbstractMojo {
             sourceFiles = findSourceFiles(sourceDirectoryCandidate.get());
         }
         if (sourceFiles.isEmpty()) {
-            getLog().info("No sources found. Skipping processing");
+            logger.info("No sources found. Skipping processing");
             return;
         }
 
         if (!ensureOutputExists()) {
-            getLog().error("Can't create " + outputDirectory.getPath());
+            logger.error("Can't create {}", outputDirectory.getPath());
             return;
         }
 
@@ -221,7 +224,7 @@ public class AsciidoctorMojo extends AbstractMojo {
         // Close the instance after the conversion to release the JRuby runtime.
         // Otherwise, it (and through the LogHandler this mojo, the MavenProject and the MavenSession)
         // stays reachable in long-lived JVMs such as the Maven Daemon (mvnd).
-        try (Asciidoctor asciidoctor = asciidoctorJFactory.create(gemPath, getLog())) {
+        try (Asciidoctor asciidoctor = asciidoctorJFactory.create(gemPath)) {
             if (enableVerbose) {
                 asciidoctor.requireLibrary("enable_verbose.rb");
             }
@@ -236,7 +239,7 @@ public class AsciidoctorMojo extends AbstractMojo {
                 }
             }
 
-            OptionsBuilder optionsBuilder = asciidoctorOptionsFactory.create(this, project, getLog());
+            OptionsBuilder optionsBuilder = asciidoctorOptionsFactory.create(this, project);
 
             // Copy output resources
             final File sourceDir = sourceDirectoryCandidate.get();
@@ -244,10 +247,10 @@ public class AsciidoctorMojo extends AbstractMojo {
 
             // register LogHandler to capture asciidoctor messages
             final MemoryLogHandler memoryLogHandler = new MemoryLogHandler(logHandler.getOutputToConsole(),
-                logRecord -> getLog().info(LogRecordFormatter.format(logRecord, sourceDir)));
+                logRecord -> logger.info(LogRecordFormatter.format(logRecord, sourceDir)));
             asciidoctor.registerLogHandler(memoryLogHandler);
             // disable default console output of AsciidoctorJ
-            Logger.getLogger("asciidoctor").setUseParentHandlers(false);
+            java.util.logging.Logger.getLogger("asciidoctor").setUseParentHandlers(false);
 
             try {
                 final Set<File> uniquePaths = new HashSet<>();
@@ -261,7 +264,7 @@ public class AsciidoctorMojo extends AbstractMojo {
                             String baseName = FilenameUtils.getBaseName(destinationPath.getName());
                             destinationFile = destinationPath.getParentFile().getAbsolutePath() + File.separator + baseName + ".*";
                         }
-                        getLog().warn("Duplicated destination found: overwriting file: " + destinationFile);
+                        logger.warn("Duplicated destination found: overwriting file: {}", destinationFile);
                     }
 
                     boolean processLogRecords = logHandler.getFailFast() || (i == (sourceFiles.size() - 1));
@@ -280,7 +283,7 @@ public class AsciidoctorMojo extends AbstractMojo {
     private void processLogRecords(File sourceDir, MemoryLogHandler memoryLogHandler) throws MojoExecutionException {
         try {
             // process log messages according to mojo configuration
-            new LogRecordsProcessors(logHandler, sourceDir, errorMessage -> getLog().error(errorMessage))
+            new LogRecordsProcessors(logHandler, sourceDir, logger::error)
                 .processLogRecords(memoryLogHandler);
         } catch (Exception exception) {
             throw new MojoExecutionException(exception.getMessage());
@@ -292,7 +295,7 @@ public class AsciidoctorMojo extends AbstractMojo {
             candidate -> {
                 String candidateName = candidate.toString();
                 if (isRelativePath(candidateName)) candidateName = candidateName.substring(2);
-                getLog().info("sourceDirectory " + candidateName + " does not exist");
+                logger.info("sourceDirectory {} does not exist", candidateName);
             })
             .find();
 
@@ -381,7 +384,7 @@ public class AsciidoctorMojo extends AbstractMojo {
     }
 
     protected void logConvertedFile(File f) {
-        getLog().info("Converted " + f.getAbsolutePath());
+        logger.info("Converted {}", f.getAbsolutePath());
     }
 
     protected boolean ensureOutputExists() {

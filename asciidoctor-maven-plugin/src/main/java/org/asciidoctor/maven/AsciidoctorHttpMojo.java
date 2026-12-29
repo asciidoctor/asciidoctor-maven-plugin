@@ -32,7 +32,7 @@ public class AsciidoctorHttpMojo extends AsciidoctorRefreshMojo {
             return;
         }
 
-        final AsciidoctorHttpServer server = new AsciidoctorHttpServer(getLog(), port, outputDirectory, home);
+        final AsciidoctorHttpServer server = new AsciidoctorHttpServer(port, outputDirectory, home);
 
         startPolling();
         server.start();

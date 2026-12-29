@@ -30,6 +30,7 @@ updates:
           - "org.projectlombok:*"
           - "com.microsoft.playwright:*"
           - "com.tngtech.archunit:*"
+          - "org.slf4j:*"
       maven-components:
         patterns:
           - "org.apache.maven:*"

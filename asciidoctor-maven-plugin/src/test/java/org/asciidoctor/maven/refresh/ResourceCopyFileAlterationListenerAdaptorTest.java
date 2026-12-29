@@ -7,11 +7,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
@@ -213,6 +211,6 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
 
     private static ResourceCopyFileAlterationListenerAdaptor createListener(File projectDir, File srcDir, File outputDir, List<Resource> resources) {
         final ResourcesConfiguration configuration = new ResourcesConfiguration(projectDir, null, List.of(), resources);
-        return new ResourceCopyFileAlterationListenerAdaptor(configuration, srcDir, outputDir, EMPTY_RUNNABLE, Mockito.spy(Log.class));
+        return new ResourceCopyFileAlterationListenerAdaptor(configuration, srcDir, outputDir, EMPTY_RUNNABLE);
     }
 }

@@ -45,6 +45,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Fix unstable test of the `refreshOn` option in the `auto-refresh` goal (#1226)
   * Add ArchUnit to check the architecture rules in the unit tests (#1221)
   * Rename the package `process` to `sources` (#1221)
+  * Use SLF4J loggers in place of `Mojo.getLog()` (#976)
 
 === Documentation
 

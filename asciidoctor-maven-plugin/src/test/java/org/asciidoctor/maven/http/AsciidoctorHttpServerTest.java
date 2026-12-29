@@ -22,9 +22,7 @@ import java.util.UUID;
 import lombok.SneakyThrows;
 import lombok.Value;
 import org.apache.commons.io.IOUtils;
-import org.apache.maven.plugin.logging.Log;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static java.net.HttpURLConnection.HTTP_BAD_METHOD;
 import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
@@ -48,7 +46,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse responseWhileStarted = doHttpGet(defaultUrl);
@@ -72,7 +70,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet(resource);
@@ -94,7 +92,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpPost(resource);
@@ -120,7 +118,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpHead(existingResource);
@@ -150,7 +148,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpHead(existingResource);
@@ -176,7 +174,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet(existingResource);
@@ -204,7 +202,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet(existingResource);
@@ -232,7 +230,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, defaultResource)
+                new AsciidoctorHttpServer(port, outputDir, defaultResource)
                         .start();
 
         final HttpResponse response = doHttpGet(existingResource);
@@ -257,7 +255,7 @@ class AsciidoctorHttpServerTest {
 
         try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
             final AsciidoctorHttpServer server =
-                    new AsciidoctorHttpServer(Mockito.mock(Log.class), socket.getLocalPort(), outputDir, "index");
+                    new AsciidoctorHttpServer(socket.getLocalPort(), outputDir, "index");
 
             // when / then
             assertThatThrownBy(server::start)
@@ -275,7 +273,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet("http://localhost:" + port + "/empty.css");
@@ -299,7 +297,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet("http://localhost:" + port + "/my%20styles.css?v=1.0");
@@ -325,7 +323,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse response = doHttpGet("http://localhost:" + port + "/../private.css");
@@ -352,7 +350,7 @@ class AsciidoctorHttpServerTest {
         final List<Socket> sockets = new ArrayList<>();
 
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         try {
@@ -390,7 +388,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         // No platform accepts the NUL character in a path.
@@ -416,7 +414,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
 
         final HttpResponse localResponse = doHttpGet("http://localhost:" + port + "/styles.css");
@@ -439,7 +437,7 @@ class AsciidoctorHttpServerTest {
 
         // when
         final AsciidoctorHttpServer server =
-                new AsciidoctorHttpServer(Mockito.mock(Log.class), port, outputDir, "index")
+                new AsciidoctorHttpServer(port, outputDir, "index")
                         .start();
         server.stop();
 

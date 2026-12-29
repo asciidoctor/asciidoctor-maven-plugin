@@ -74,13 +74,13 @@ class AsciidoctorMojoLogHandlerTest {
         assertThat(asciidoctorMessages)
             .hasSize(4);
         assertThat(asciidoctorMessages.get(0))
-            .contains(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
+            .contains(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
         assertThat(asciidoctorMessages.get(1))
-            .contains(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
+            .contains(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
         assertThat(asciidoctorMessages.get(2))
-            .contains(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
+            .contains(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
         assertThat(asciidoctorMessages.get(3))
-            .contains(fixOsSeparator("[info] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
+            .contains(fixOsSeparator("[INFO] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
 
         // cleanup
         consoleHolder.release();
@@ -115,13 +115,13 @@ class AsciidoctorMojoLogHandlerTest {
         assertThat(outputLines)
             .hasSize(4);
         assertThat(outputLines.get(0))
-            .startsWith(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
+            .startsWith(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
         assertThat(outputLines.get(1))
-            .startsWith(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
+            .startsWith(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
         assertThat(outputLines.get(2))
-            .startsWith(fixOsSeparator("[info] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
+            .startsWith(fixOsSeparator("[INFO] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
         assertThat(outputLines.get(3))
-            .startsWith(fixOsSeparator("[info] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
+            .startsWith(fixOsSeparator("[INFO] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
 
         // cleanup
         consoleHolder.release();
@@ -158,8 +158,8 @@ class AsciidoctorMojoLogHandlerTest {
         List<String> outputLines = getOutputInfoLines(consoleHolder);
         assertThat(outputLines)
             .containsExactly(
-                "[info] asciidoctor: WARN: invalid reference: ../path/some-file.adoc",
-                "[info] asciidoctor: WARN: invalid reference: section-id"
+                "[INFO] asciidoctor: WARN: invalid reference: ../path/some-file.adoc",
+                "[INFO] asciidoctor: WARN: invalid reference: section-id"
             );
 
         // cleanup
@@ -197,8 +197,8 @@ class AsciidoctorMojoLogHandlerTest {
         // and: all messages (WARN) are logged as info
         assertThat(getOutputInfoLines(consoleHolder))
             .containsExactly(
-                "[info] asciidoctor: WARN: invalid reference: ../path/some-file.adoc",
-                "[info] asciidoctor: WARN: invalid reference: section-id"
+                "[INFO] asciidoctor: WARN: invalid reference: ../path/some-file.adoc",
+                "[INFO] asciidoctor: WARN: invalid reference: section-id"
             );
 
         // cleanup
@@ -312,11 +312,11 @@ class AsciidoctorMojoLogHandlerTest {
         assertThat(errorLines)
             .hasSize(3);
         assertThat(errorLines.get(0))
-            .contains(fixOsSeparator("[error] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
+            .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 3: include file not found:"));
         assertThat(errorLines.get(1))
-            .contains(fixOsSeparator("[error] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
+            .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 5: include file not found:"));
         assertThat(errorLines.get(2))
-            .contains(fixOsSeparator("[error] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
+            .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: errors/document-with-missing-include.adoc: line 9: include file not found:"));
 
         // cleanup
         consoleHolder.release();
@@ -351,8 +351,8 @@ class AsciidoctorMojoLogHandlerTest {
         assertThat(throwable)
             .isInstanceOf(MojoExecutionException.class)
             .hasMessageContaining("Found 4 issue(s) matching severity WARN or higher and text 'no'");
-        assertThat(consoleHolder.getError())
-            .contains(fixOsSeparator("[error] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
+        assertThat(consoleHolder.getOutput())
+            .contains(fixOsSeparator("[ERROR] asciidoctor: WARN: errors/document-with-missing-include.adoc: line 25: no callout found for <1>"));
 
         // cleanup
         consoleHolder.release();
@@ -422,24 +422,24 @@ class AsciidoctorMojoLogHandlerTest {
                 .count();
             assertThat(convertedFiles).isEqualTo(3);
 
-            List<String> errorMessages = Arrays.stream(consoleHolder.getError().split("\n"))
-                .filter(line -> line.contains("asciidoctor:"))
+            List<String> errorMessages = Arrays.stream(consoleHolder.getOutput().split("\n"))
+                .filter(line -> line.startsWith("[ERROR] asciidoctor:"))
                 .collect(Collectors.toList());
 
             assertThat(errorMessages)
                 .hasSize(6);
             assertThat(errorMessages.get(0))
-                .contains(fixOsSeparator("[error] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference:"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference:"));
             assertThat(errorMessages.get(1))
-                .contains(fixOsSeparator("[error] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference: section-id"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference: section-id"));
             assertThat(errorMessages.get(2))
-                .contains(fixOsSeparator("[error] asciidoctor: ERROR: document-with-missing-include.adoc: line 3: include file not found:"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: document-with-missing-include.adoc: line 3: include file not found:"));
             assertThat(errorMessages.get(3))
-                .contains(fixOsSeparator("[error] asciidoctor: ERROR: document-with-missing-include.adoc: line 5: include file not found:"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: document-with-missing-include.adoc: line 5: include file not found:"));
             assertThat(errorMessages.get(4))
-                .contains(fixOsSeparator("[error] asciidoctor: ERROR: document-with-missing-include.adoc: line 9: include file not found:"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: ERROR: document-with-missing-include.adoc: line 9: include file not found:"));
             assertThat(errorMessages.get(5))
-                .contains(fixOsSeparator("[error] asciidoctor: WARN: document-with-missing-include.adoc: line 25: no callout found for <1>"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: WARN: document-with-missing-include.adoc: line 25: no callout found for <1>"));
             // cleanup
             consoleHolder.release();
         }
@@ -473,16 +473,16 @@ class AsciidoctorMojoLogHandlerTest {
                 .count();
             assertThat(convertedFiles).isEqualTo(1);
 
-            List<String> asciidoctorMessages = Arrays.stream(consoleHolder.getError().split("\n"))
-                .filter(line -> line.contains("asciidoctor:"))
+            List<String> asciidoctorMessages = Arrays.stream(consoleHolder.getOutput().split("\n"))
+                .filter(line -> line.startsWith("[ERROR] asciidoctor:"))
                 .collect(Collectors.toList());
 
             assertThat(asciidoctorMessages)
                 .hasSize(2);
             assertThat(asciidoctorMessages.get(0))
-                .contains(fixOsSeparator("[error] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference:"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference:"));
             assertThat(asciidoctorMessages.get(1))
-                .contains(fixOsSeparator("[error] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference: section-id"));
+                .contains(fixOsSeparator("[ERROR] asciidoctor: INFO: document-with-invalid-reference.adoc: possible invalid reference: section-id"));
             // cleanup
             consoleHolder.release();
         }
@@ -498,12 +498,13 @@ class AsciidoctorMojoLogHandlerTest {
     private List<String> getOutputInfoLines(ConsoleHolder consoleHolder) {
         final String lineSeparator = lineSeparator();
         return Arrays.stream(consoleHolder.getOutput().split(lineSeparator))
-            .filter(line -> line.startsWith("[info] asciidoctor"))
+            .filter(line -> line.startsWith("[INFO] asciidoctor"))
             .collect(Collectors.toList());
     }
 
     private List<String> getErrorLines(ConsoleHolder consoleHolder) {
-        return Arrays.stream(consoleHolder.getError().split(lineSeparator()))
+        return Arrays.stream(consoleHolder.getOutput().split(lineSeparator()))
+            .filter(line -> line.startsWith("[ERROR]"))
             .collect(Collectors.toList());
     }
 

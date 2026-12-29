@@ -10,17 +10,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
-import org.apache.maven.plugin.logging.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * HTTP server to expose AsciiDoc converted sources.
  */
 public class AsciidoctorHttpServer {
 
+    private static final Logger logger = LoggerFactory.getLogger(AsciidoctorHttpServer.class);
+
     private static final String HOST = "localhost";
     private static final String THREAD_PREFIX = "asciidoctor-thread-";
 
-    private final Log logger;
     private final int port;
     private final File workDir;
     private final String defaultPage;
@@ -31,13 +33,11 @@ public class AsciidoctorHttpServer {
     /**
      * Constructor.
      *
-     * @param logger           server logger
      * @param port             server port
      * @param workingDirectory sources location
      * @param defaultPage      default page used for root (aka. index)
      */
-    public AsciidoctorHttpServer(final Log logger, final int port, final File workingDirectory, final String defaultPage) {
-        this.logger = logger;
+    public AsciidoctorHttpServer(final int port, final File workingDirectory, final String defaultPage) {
         this.port = port;
         this.workDir = workingDirectory;
         this.defaultPage = defaultPage;
@@ -62,7 +62,7 @@ public class AsciidoctorHttpServer {
         server.setExecutor(executor);
         server.createContext("/", new AsciidoctorHttpHandler(workDir, defaultPage));
         server.start();
-        logger.info(String.format("Server started on http://%s:%s", HOST, port));
+        logger.info("Server started on http://{}:{}", HOST, port);
         return this;
     }
 

@@ -1,7 +1,6 @@
 package org.asciidoctor.maven;
 
 import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugin.logging.Log;
 import org.asciidoctor.Asciidoctor;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +13,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 /**
  * Test to validate thread-safety of AsciidoctorJFactory (issue #821).
@@ -27,14 +25,13 @@ class AsciidoctorJFactoryConcurrencyTest {
     void should_create_multiple_asciidoctor_instances_concurrently() throws Exception {
         // given
         AsciidoctorJFactory factory = new AsciidoctorJFactory();
-        Log mockLog = mock(Log.class);
         int threadCount = 10;
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
 
         // when: create multiple Asciidoctor instances concurrently
         List<Callable<Asciidoctor>> tasks = new ArrayList<>();
         for (int i = 0; i < threadCount; i++) {
-            tasks.add(() -> factory.create(null, mockLog));
+            tasks.add(() -> factory.create(null));
         }
 
         List<Future<Asciidoctor>> futures = executorService.invokeAll(tasks);
