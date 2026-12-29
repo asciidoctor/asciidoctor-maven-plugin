@@ -23,6 +23,7 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 - Before you add a class or a method, read [classes.md](docs/design/classes.md).
 - Before you add or change a mojo, read [mojos.md](docs/design/mojos.md).
 - Before you change a goal, a parameter, an option of the site modules, the output or a `public` class, read [compatibility.md](docs/design/compatibility.md).
+- Before you add or change a test, read [tests.md](docs/design/tests.md).
 - Before you add or change an architecture check, read [architecture-checks.md](docs/design/architecture-checks.md).
 
 ## Tests
@@ -33,19 +34,6 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 - Java 21 or later. JRuby 10 does not run on earlier versions.
 - Maven 3.10.3, the same version as `.mvn/wrapper/maven-wrapper.properties`.
 - Maven 4.0.0-rc-7, the same version as `maven4.version` in `pom.xml`.
-
-### Libraries
-
-- JUnit: the `main` branch uses the latest stable JUnit version. Do not use milestone or release candidate versions.
-- AssertJ: use AssertJ for all assertions. Do not use other assertion libraries, for example Hamcrest or the JUnit assertions (`org.junit.jupiter.api.Assertions`).
-
-  Test: `tests_should_not_use_other_assertion_libraries`
-
-- ArchUnit: use it only for the architecture checks. These checks use the `check` method of ArchUnit, not AssertJ.
-
-  Tests: `only_architecture_checks_should_use_archunit` and `architecture_checks_should_not_use_assertj`
-
-The checks are in `TestsArchitectureTest`, see [architecture-checks.md](docs/design/architecture-checks.md).
 
 ### Run the tests
 
