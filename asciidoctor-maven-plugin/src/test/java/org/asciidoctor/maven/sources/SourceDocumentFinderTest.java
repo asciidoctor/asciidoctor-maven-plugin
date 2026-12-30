@@ -2,8 +2,6 @@ package org.asciidoctor.maven.sources;
 
 import java.io.File;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -28,7 +26,7 @@ class SourceDocumentFinderTest {
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/file-extensions";
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory));
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector());
 
         // then
         assertThat(files)
@@ -43,7 +41,7 @@ class SourceDocumentFinderTest {
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/file-extensions";
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), Collections.singletonList("my-adoc"));
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector("**/*.my-adoc"));
 
         // then
         assertThat(files)
@@ -55,10 +53,9 @@ class SourceDocumentFinderTest {
     void should_match_custom_file_extensions() {
         // given
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/file-extensions";
-        List<String> customFileExtensions = Arrays.asList("my-adoc", "adoc");
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), customFileExtensions);
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector("**/*.my-adoc", "**/*.adoc"));
 
         // then
         assertThat(files)
@@ -68,25 +65,12 @@ class SourceDocumentFinderTest {
     }
 
     @Test
-    void should_not_match_custom_empty_file_extensions() {
-        // given
-        final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/file-extensions";
-
-        // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), Collections.emptyList());
-
-        // then
-        assertThat(files)
-                .isEmpty();
-    }
-
-    @Test
     void should_return_empty_list_if_wrong_source_directory() {
         // given
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/file-extensions/non-existing";
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory));
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector());
 
         // then
         assertThat(files)
@@ -97,10 +81,9 @@ class SourceDocumentFinderTest {
     void should_exclude_hidden_sources() {
         // given
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/relative-path-treatment";
-        final List<String> fileExtensions = Collections.singletonList("adoc");
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), fileExtensions);
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector("**/*.adoc"));
 
         // then
         assertThat(files)
@@ -112,10 +95,9 @@ class SourceDocumentFinderTest {
     void should_not_treat_enclosing_parent_paths_as_hidden() {
         // given
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/source-finder/_enclosing/src/";
-        final List<String> fileExtensions = Collections.singletonList("adoc");
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), fileExtensions);
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector("**/*.adoc"));
 
         // then
         assertThat(files)
@@ -128,15 +110,18 @@ class SourceDocumentFinderTest {
     void should_exclude_hidden_directories() {
         // given
         final String rootDirectory = DEFAULT_SOURCE_DIRECTORY + "/relative-path-treatment";
-        final List<String> fileExtensions = Collections.singletonList("adoc");
 
         // when
-        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), fileExtensions);
+        List<File> files = new SourceDocumentFinder().find(Paths.get(rootDirectory), selector("**/*.adoc"));
 
         // then
         assertThat(files)
                 .hasSize(6)
                 .allMatch(file -> !isContainedInInternalDirectory(file));
+    }
+
+    private static SourceDocumentSelector selector(String... includes) {
+        return new SourceDocumentSelector(List.of(includes), List.of());
     }
 
     private boolean isContainedInInternalDirectory(File file) {

@@ -9,6 +9,7 @@ Options follow the naming convention _`asciidoctor.` + option_name_, with these 
 * `enableVerbose` uses `asciidoctor.verbose`.
 * `interval` and `refreshOn` use the prefix `asciidoctor.refresher.`, for example `asciidoctor.refresher.interval`.
 * `port` and `home` use the prefix `asciidoctor.http.`, for example `asciidoctor.http.port`.
+* `sources` is split into `asciidoctor.sources.includes` and `asciidoctor.sources.excludes`, see <<Select the sources>>.
 * `resources`, `extensions` and `logHandler` can only be set in the _pom.xml_.
 
 In order to provide a higher degree of flexibility `attributes` configuration follows a different behavior.
@@ -31,3 +32,14 @@ For example, the following configuration could be modified with the command opti
  mvn generate-resources -Dasciidoctor.attributes="toc=right source-highlighter=highlight.js imagesdir=my_images"
 
 Note that in the second case we need to use quotes due to the spaces.
+
+== Select the sources
+
+Use a list of patterns separated by commas to select the documents to convert.
+Use quotes to prevent the shell from expanding the patterns.
+
+ mvn asciidoctor:process-asciidoc "-Dasciidoctor.sources.includes=**/index.adoc,guides/book.adoc" "-Dasciidoctor.sources.excludes=drafts/**"
+
+Includes and excludes are independent.
+For example, you can set the includes in the _pom.xml_ and the excludes in the command line.
+If the same list is set in both, the value in the _pom.xml_ is used.

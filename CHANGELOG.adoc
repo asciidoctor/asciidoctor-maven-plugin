@@ -21,6 +21,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Accept only local connections in the `http` goal (#1161)
   * Remove the `zip` goal, deprecated since v3.0.0 (#1213)
   * Remove the getters and setters of the mojos, except `AsciidoctorMojo.setOutputFile`. This does not change the configuration of the goals (#1214)
+  * Add the `sources` option to select the documents to convert with Ant-style patterns, and remove `sourceDocumentName` and `sourceDocumentExtensions` (#174)
 
 === Improvements
 
@@ -33,6 +34,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Respect the `skip` option in the `http` and `auto-refresh` goals (#1208)
   * Do not modify the configured `resources` when resources are copied (#1211)
   * Accept `\` as separator in the `directory` of a resource in the first copy of resources, same as in `auto-refresh` (#1220)
+  * Use the same rules to select documents and resources in the first conversion and after a change in the `auto-refresh` and `http` goals (#174)
 
 
 === Build / Infrastructure
@@ -57,6 +59,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
 
   * Add migration guides for v4.x.x and add the Java and JRuby versions to the compatibility matrices (#1163)
   * Add AI agents initial rules for packages, classes and compatibility (#1220)
+  * Clarify that the deprecation of an option before its removal is not mandatory (#174)
   * Document how to add an architecture check (#1221)
 
 == v3.3.0 (2026-12-22)

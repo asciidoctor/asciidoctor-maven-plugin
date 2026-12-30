@@ -6,6 +6,7 @@ import java.util.List;
 
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.mockAsciidoctorMojo;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
@@ -39,7 +40,7 @@ class AsciidoctorMojoInstanceLifecycleTest {
         setVariableValueInObject(mojo, "asciidoctorJFactory", factory);
         mojo.backend = "html";
         mojo.sourceDirectory = new File(DEFAULT_SOURCE_DIRECTORY);
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.outputDirectory = newOutputTestDirectory("instance-lifecycle");
 
         // when
@@ -63,7 +64,7 @@ class AsciidoctorMojoInstanceLifecycleTest {
         setVariableValueInObject(mojo, "asciidoctorJFactory", factory);
         mojo.backend = "html";
         mojo.sourceDirectory = new File(DEFAULT_SOURCE_DIRECTORY);
-        mojo.sourceDocumentName = "errors/document-with-missing-include.adoc";
+        mojo.sources = sources("errors/document-with-missing-include.adoc");
         mojo.outputDirectory = newOutputTestDirectory("instance-lifecycle");
 
         // when
@@ -83,7 +84,7 @@ class AsciidoctorMojoInstanceLifecycleTest {
         setVariableValueInObject(mojo, "asciidoctorJFactory", factory);
         mojo.backend = "html";
         mojo.sourceDirectory = new File(DEFAULT_SOURCE_DIRECTORY);
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.outputDirectory = newOutputTestDirectory("instance-lifecycle");
 
         // when: executed twice, as the auto-refresh mojo does on every refresh

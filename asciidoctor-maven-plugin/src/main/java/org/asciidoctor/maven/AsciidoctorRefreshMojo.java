@@ -9,11 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
-import java.util.StringJoiner;
 
-import org.apache.commons.io.filefilter.FileFilterUtils;
-import org.apache.commons.io.filefilter.IOFileFilter;
-import org.apache.commons.io.filefilter.NameFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.apache.commons.io.monitor.FileAlterationListener;
 import org.apache.commons.io.monitor.FileAlterationMonitor;
@@ -27,15 +23,16 @@ import org.asciidoctor.maven.conversion.AsciidoctorOptionsFactory;
 import org.asciidoctor.maven.refresh.AdditionalSourceFileAlterationListenerAdaptor;
 import org.asciidoctor.maven.refresh.AsciidoctorConverterFileAlterationListenerAdaptor;
 import org.asciidoctor.maven.refresh.ResourceCopyFileAlterationListenerAdaptor;
-import org.asciidoctor.maven.refresh.ResourcesPatternBuilder;
+import org.asciidoctor.maven.refresh.ResourcesFileFilter;
+import org.asciidoctor.maven.refresh.SourceDocumentsFileFilter;
 import org.asciidoctor.maven.refresh.TimeCounter;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;
+import org.asciidoctor.maven.sources.SourceDocumentSelector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
-import static org.asciidoctor.maven.sources.SourceDocumentFinder.*;
 
 @Mojo(name = "auto-refresh")
 public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
@@ -137,11 +134,12 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
             return;
         }
         final File sourceDirectory = sourceDirectoryCandidate.get();
+        final SourceDocumentSelector selector = createSourceDocumentSelector();
 
         final FileAlterationMonitor fileAlterationMonitor = new FileAlterationMonitor(interval);
 
         { // sources monitor
-            final FileAlterationObserver observer = createObserver(sourceDirectory, buildSourcesFileFilter());
+            final FileAlterationObserver observer = createObserver(sourceDirectory, new SourceDocumentsFileFilter(sourceDirectory, selector));
             final FileAlterationListener listener = new AsciidoctorConverterFileAlterationListenerAdaptor(this::convertSource, () -> showWaitMessage());
 
             observer.addListener(listener);
@@ -159,8 +157,8 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
         }
 
         { // resources monitor
-            final FileAlterationObserver observer = createObserver(sourceDirectory, buildResourcesFileFilter());
-            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(createResourcesConfiguration(), sourceDirectory, outputDirectory, () -> showWaitMessage());
+            final FileAlterationObserver observer = createObserver(sourceDirectory, new ResourcesFileFilter(sourceDirectory, selector));
+            final FileAlterationListener listener = new ResourceCopyFileAlterationListenerAdaptor(createResourcesConfiguration(findSourceFiles(sourceDirectory)), sourceDirectory, outputDirectory, () -> showWaitMessage());
 
             observer.addListener(listener);
             fileAlterationMonitor.addObserver(observer);
@@ -187,25 +185,4 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
             throw new MojoExecutionException(e.getMessage(), e);
         }
     }
-
-    private FileFilter buildResourcesFileFilter() {
-        final String resourcesRegexPattern = new ResourcesPatternBuilder(sourceDocumentName, sourceDocumentExtensions).build();
-        return FileFilterUtils.or(FileFilterUtils.directoryFileFilter(), new RegexFileFilter(resourcesRegexPattern));
-    }
-
-    private IOFileFilter buildSourcesFileFilter() {
-        if (isNotBlank(sourceDocumentName))
-            return new NameFileFilter(sourceDocumentName);
-
-        if (!sourceDocumentExtensions.isEmpty()) {
-            final StringJoiner stringJoiner = new StringJoiner("|", CUSTOM_FILE_EXTENSIONS_PATTERN_PREFIX, CUSTOM_FILE_EXTENSIONS_PATTERN_SUFFIX);
-            for (String extension : sourceDocumentExtensions) {
-                stringJoiner.add(extension);
-            }
-            return FileFilterUtils.or(FileFilterUtils.directoryFileFilter(), new RegexFileFilter(stringJoiner.toString()));
-        }
-
-        return FileFilterUtils.or(FileFilterUtils.directoryFileFilter(), new RegexFileFilter(STANDARD_FILE_EXTENSIONS_PATTERN));
-    }
-
 }

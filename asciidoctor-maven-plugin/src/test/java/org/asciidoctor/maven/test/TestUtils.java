@@ -1,6 +1,7 @@
 package org.asciidoctor.maven.test;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,14 +13,16 @@ import org.asciidoctor.maven.AsciidoctorMojo;
 import org.asciidoctor.maven.AsciidoctorRefreshMojo;
 import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.resources.Resource;
+import org.asciidoctor.maven.sources.SourceDocumentSelector;
+import org.asciidoctor.maven.sources.Sources;
 
 import static java.util.Collections.singletonList;
-import static org.asciidoctor.maven.sources.SourceDocumentFinder.STANDARD_FILE_EXTENSIONS_PATTERN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestUtils {
 
     private static final MojoMocker mojoMocker = new MojoMocker();
+    private static final SourceDocumentSelector DEFAULT_SELECTOR = new SourceDocumentSelector(List.of(), List.of());
 
     public static AsciidoctorRefreshMojo newFakeRefreshMojo() {
         return mojoMocker.mock(AsciidoctorRefreshMojo.class, null, null);
@@ -39,6 +42,12 @@ public class TestUtils {
 
     public static AsciidoctorMojo mockAsciidoctorMojo(LogHandler logHandler) {
         return mojoMocker.mock(AsciidoctorMojo.class, null, logHandler);
+    }
+
+    public static Sources sources(String... includes) {
+        final Sources sources = new Sources();
+        sources.setIncludes(List.of(includes));
+        return sources;
     }
 
     public static class ResourceBuilder {
@@ -111,7 +120,7 @@ public class TestUtils {
 
             File[] htmls = actualFile.listFiles(f -> f.getName().endsWith("html"));
             if (htmls.length > 0) {
-                File[] asciiDocs = expectedFile.listFiles(f -> f.getName().matches(STANDARD_FILE_EXTENSIONS_PATTERN));
+                File[] asciiDocs = expectedFile.listFiles(f -> DEFAULT_SELECTOR.isSelected(Path.of(f.getName())));
                 assertThat(htmls).hasSize(asciiDocs.length);
             }
             File[] actualChildren = actualFile.listFiles(File::isDirectory);

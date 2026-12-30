@@ -13,6 +13,7 @@ import static org.asciidoctor.maven.AsciidoctorAsserter.assertThat;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder.excludeAll;
 import static org.asciidoctor.maven.test.TestUtils.mockAsciidoctorMojo;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 
 /**
  * Opinionated tests to validate Asciidoctor behaviours in end-to-end scenarios.
@@ -32,7 +33,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.attributes = Map.of("attribute-missing", "skip");
-        mojo.sourceDocumentName = "attribute-missing.adoc";
+        mojo.sources = sources("attribute-missing.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -53,7 +54,7 @@ class AsciidoctorIntegrationTest {
         mojo.backend = "html";
         mojo.attributes = Map.of("attribute-missing", "drop");
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "attribute-missing.adoc";
+        mojo.sources = sources("attribute-missing.adoc");
         mojo.outputDirectory = outputDir;
         mojo.execute();
 
@@ -73,7 +74,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.attributes = Map.of("attribute-missing", "drop-line");
-        mojo.sourceDocumentName = "attribute-missing.adoc";
+        mojo.sources = sources("attribute-missing.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -94,7 +95,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
         mojo.attributes = Map.of("attribute-undefined", "drop");
-        mojo.sourceDocumentName = "attribute-undefined.adoc";
+        mojo.sources = sources("attribute-undefined.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -115,7 +116,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
         mojo.attributes = Map.of("attribute-undefined", "drop-line");
-        mojo.sourceDocumentName = "attribute-undefined.adoc";
+        mojo.sources = sources("attribute-undefined.adoc");
         mojo.outputDirectory = outputDir;
         mojo.sourceDirectory = srcDir;
         mojo.execute();
@@ -136,7 +137,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.attributes = Map.of("source-highlighter", "coderay");
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -156,7 +157,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.attributes = Map.of("source-highlighter", "highlight.js");
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -177,7 +178,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.attributes = Map.of("source-highlighter", "prettify");
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -202,7 +203,7 @@ class AsciidoctorIntegrationTest {
                 "source-highlighter", "pygments",
                 "pygments-style", "monokai",
                 "pygments-linenums-mode", "inline");
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -224,7 +225,7 @@ class AsciidoctorIntegrationTest {
         mojo.backend = "html5";
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
-        mojo.sourceDocumentName = documentName + ".adoc";
+        mojo.sources = sources(documentName + ".adoc");
         mojo.resources = excludeAll();
         mojo.execute();
 
@@ -243,7 +244,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
         mojo.attributes = Map.of("source-highlighter", "nonExistent");
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -262,7 +263,7 @@ class AsciidoctorIntegrationTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -282,7 +283,7 @@ class AsciidoctorIntegrationTest {
 
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
-        mojo.sourceDocumentName = documentName;
+        mojo.sources = sources(documentName);
         mojo.attributes = Map.of("allow-uri-read", "true");
         mojo.backend = "html5";
         mojo.sourceDirectory = srcDir;
@@ -307,7 +308,7 @@ class AsciidoctorIntegrationTest {
         mojo.backend = "html5";
         mojo.attributes = Map.of("allow-uri-read", "false");
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = documentName;
+        mojo.sources = sources(documentName);
         mojo.outputDirectory = outputDir;
         mojo.resources = excludeAll();
         mojo.execute();
@@ -327,7 +328,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample-with-doc-info.asciidoc";
+        mojo.sources = sources("sample-with-doc-info.asciidoc");
         mojo.outputDirectory = outputDir;
         mojo.execute();
 
@@ -355,7 +356,7 @@ class AsciidoctorIntegrationTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "book.adoc";
+        mojo.sources = sources("book.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.attributes = Map.of("linkcss", "", "copycss!", "");

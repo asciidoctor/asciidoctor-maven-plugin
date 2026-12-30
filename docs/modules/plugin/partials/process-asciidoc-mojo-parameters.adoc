@@ -10,12 +10,36 @@ That is, AsciiDocs are not converted and resources are not copied from them, but
 This is useful to split your sources in sets of main documents and included parts.
 ====
 
-[#configuration-sourceDocumentName]
-sourceDocumentName:: an override to process a single source file; defaults to all files in [.path]`$\{sourceDirectory}`.
-
-[#configuration-sourceDocumentExtensions]
-sourceDocumentExtensions:: (named `extensions` in v1.5.3 and below) a `List<String>` of non-standard file extensions to convert.
-By default, _ad_, _adoc_, _asc_ and _asciidoc_ are converted.
+[#configuration-sources]
+sources:: Ant-style patterns to select the documents to convert.
+Patterns are relative to `$\{sourceDirectory}`.
+By default, all files with extension _ad_, _adoc_, _asc_ and _asciidoc_ are converted.
++
+[source,xml]
+----
+<sources>
+    <!-- (Optional) If not set, includes all files with an AsciiDoc extension -->
+    <includes>
+        <include>**/index.adoc</include>
+        <include>guides/*.txt</include>
+    </includes>
+    <!-- (Optional) Excludes have priority over includes -->
+    <excludes>
+        <exclude>drafts/**</exclude>
+    </excludes>
+</sources>
+----
++
+In the command line, use `asciidoctor.sources.includes` and `asciidoctor.sources.excludes` with a list of patterns separated by commas.
++
+[NOTE]
+====
+* The includes replace the default extensions, so a pattern like `+guides/**+` also selects images and other files.
+Use `+guides/**/*.adoc+` to select only the AsciiDoc documents.
+* Files and directories that start with `pass:[_]` or `.` are never converted, even if they match a pattern.
+* When documents in different directories have the same name, set `preserveDirectories` to `true`.
+Otherwise, they overwrite each other in the output directory.
+====
 
 [#configuration-resources]
 resources:: list of resource files to copy to the output directory (e.g., images, css).

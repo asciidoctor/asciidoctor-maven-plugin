@@ -210,7 +210,7 @@ class ResourceCopyFileAlterationListenerAdaptorTest {
     }
 
     private static ResourceCopyFileAlterationListenerAdaptor createListener(File projectDir, File srcDir, File outputDir, List<Resource> resources) {
-        final ResourcesConfiguration configuration = new ResourcesConfiguration(projectDir, null, List.of(), resources);
+        final ResourcesConfiguration configuration = new ResourcesConfiguration(projectDir, List.of(), resources);
         return new ResourceCopyFileAlterationListenerAdaptor(configuration, srcDir, outputDir, EMPTY_RUNNABLE);
     }
 }

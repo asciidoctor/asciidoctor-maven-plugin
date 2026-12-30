@@ -19,12 +19,12 @@ class ResourcesResolverTest {
     @ParameterizedTest
     @NullAndEmptySource
     void should_use_source_directory_when_no_resources_are_configured(List<Resource> resources) {
-        List<Resource> resolved = createResolver("index.special", List.of(), resources).resolve(SOURCE_DIR);
+        List<Resource> resolved = createResolver(List.of(new File(SOURCE_DIR, "docs/index.special")), resources).resolve(SOURCE_DIR);
 
         assertThat(resolved).hasSize(1);
         assertThat(resolved.get(0).getDirectory()).isEqualTo(SOURCE_DIR.getAbsolutePath());
         assertThat(resolved.get(0).getIncludes()).isEmpty();
-        assertThat(resolved.get(0).getExcludes()).contains("index.special");
+        assertThat(resolved.get(0).getExcludes()).contains("docs/index.special");
         assertHasDefaultExcludes(resolved.get(0));
     }
 
@@ -37,7 +37,7 @@ class ResourcesResolverTest {
             .excludes("**/*.png")
             .build();
 
-        List<Resource> resolved = createResolver(null, List.of("ext1"), List.of(resource)).resolve(SOURCE_DIR);
+        List<Resource> resolved = createResolver(List.of(new File(PROJECT_DIR, "images/index.ext1"), new File(PROJECT_DIR, "styles/main.ext1")), List.of(resource)).resolve(SOURCE_DIR);
 
         assertThat(resolved).hasSize(1);
         Resource copy = resolved.get(0);
@@ -45,7 +45,7 @@ class ResourcesResolverTest {
         assertThat(copy.getDirectory()).isEqualTo(projectPath("images"));
         assertThat(copy.getTargetPath()).isEqualTo("target");
         assertThat(copy.getIncludes()).containsExactly("**/*.jpg");
-        assertThat(copy.getExcludes()).contains("**/*.png", "**/*.ext1");
+        assertThat(copy.getExcludes()).contains("**/*.png", "index.ext1").doesNotContain("main.ext1");
         assertHasDefaultExcludes(copy);
         assertThat(resource.getExcludes()).containsExactly("**/*.png");
     }
@@ -65,7 +65,7 @@ class ResourcesResolverTest {
             .excludes("**/*.scss")
             .build();
 
-        List<Resource> resolved = createResolver(null, List.of("ext1"), List.of(images, styles)).resolve(SOURCE_DIR);
+        List<Resource> resolved = createResolver(List.of(new File(PROJECT_DIR, "images/index.ext1"), new File(PROJECT_DIR, "styles/main.ext1")), List.of(images, styles)).resolve(SOURCE_DIR);
 
         assertThat(resolved).hasSize(2);
 
@@ -75,8 +75,8 @@ class ResourcesResolverTest {
         assertThat(imagesCopy.getTargetPath()).isEqualTo("images-target");
         assertThat(imagesCopy.getIncludes()).containsExactly("**/*.jpg");
         assertThat(imagesCopy.getExcludes())
-            .contains("**/*.png", "**/*.ext1")
-            .doesNotContain("**/*.scss");
+            .contains("**/*.png", "index.ext1")
+            .doesNotContain("**/*.scss", "main.ext1");
         assertHasDefaultExcludes(imagesCopy);
 
         Resource stylesCopy = resolved.get(1);
@@ -85,8 +85,8 @@ class ResourcesResolverTest {
         assertThat(stylesCopy.getTargetPath()).isEqualTo("styles-target");
         assertThat(stylesCopy.getIncludes()).containsExactly("**/*.css");
         assertThat(stylesCopy.getExcludes())
-            .contains("**/*.scss", "**/*.ext1")
-            .doesNotContain("**/*.png");
+            .contains("**/*.scss", "main.ext1")
+            .doesNotContain("**/*.png", "index.ext1");
         assertHasDefaultExcludes(stylesCopy);
 
         assertThat(images.getExcludes()).containsExactly("**/*.png");
@@ -99,11 +99,12 @@ class ResourcesResolverTest {
             .directory("docs")
             .includes("**/*.adoc")
             .build();
+        File sourceDocument = new File(PROJECT_DIR, "docs/index.adoc");
 
-        Resource copy = createResolver(null, List.of(), List.of(resource)).resolve(SOURCE_DIR).get(0);
+        Resource copy = createResolver(List.of(sourceDocument), List.of(resource)).resolve(SOURCE_DIR).get(0);
 
         assertThat(copy.getExcludes())
-            .doesNotContain("**/*.adoc")
+            .doesNotContain("**/*.adoc", "index.adoc")
             .contains("**/*.asciidoc");
     }
 
@@ -112,7 +113,7 @@ class ResourcesResolverTest {
         File directory = new File("images").getAbsoluteFile();
         Resource resource = new ResourceBuilder().directory(directory.getPath()).build();
 
-        assertThat(createResolver(null, List.of(), List.of(resource)).resolve(SOURCE_DIR).get(0).getDirectory()).isEqualTo(directory.getPath());
+        assertThat(createResolver(List.of(), List.of(resource)).resolve(SOURCE_DIR).get(0).getDirectory()).isEqualTo(directory.getPath());
     }
 
     @ParameterizedTest
@@ -120,11 +121,11 @@ class ResourcesResolverTest {
     void should_resolve_relative_resource_directory_against_project_directory(String directory) {
         Resource resource = new ResourceBuilder().directory(directory).build();
 
-        assertThat(createResolver(null, List.of(), List.of(resource)).resolve(SOURCE_DIR).get(0).getDirectory()).isEqualTo(projectPath("src/images"));
+        assertThat(createResolver(List.of(), List.of(resource)).resolve(SOURCE_DIR).get(0).getDirectory()).isEqualTo(projectPath("src/images"));
     }
 
-    private static ResourcesResolver createResolver(String sourceDocumentName, List<String> sourceDocumentExtensions, List<Resource> resources) {
-        return new ResourcesResolver(new ResourcesConfiguration(PROJECT_DIR, sourceDocumentName, sourceDocumentExtensions, resources));
+    private static ResourcesResolver createResolver(List<File> sourceDocuments, List<Resource> resources) {
+        return new ResourcesResolver(new ResourcesConfiguration(PROJECT_DIR, sourceDocuments, resources));
     }
 
     private static String projectPath(String path) {

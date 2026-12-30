@@ -33,3 +33,106 @@ Minimal JRuby version is 10.0.x.
 The `zip` goal, deprecated since version 3.0.0, and its `asciidoctor.zip.*` properties are removed.
 
 *If you use the `zip` goal, use the `process-asciidoc` goal with the {uri-maven}/plugins/maven-assembly-plugin/[maven-assembly-plugin].*
+
+=== Removal of `sourceDocumentName` and `sourceDocumentExtensions`
+
+The options `sourceDocumentName` and `sourceDocumentExtensions` are replaced by xref:goals/process-asciidoc.adoc#configuration-sources[`sources`], which selects the documents with Ant-style patterns.
+
+WARNING: Maven does not fail when a removed option is set.
+Without changes, the goals convert all the AsciiDoc documents in the source directory.
+
+*Replace the options in the _pom.xml_ and in the command line as follows.*
+
+[cols="1,1"]
+|===
+|3.x.x |4.x.x
+
+a|
+[source,xml]
+----
+<sourceDocumentName>guides/book.adoc</sourceDocumentName>
+----
+a|
+[source,xml]
+----
+<sources>
+    <includes>
+        <include>guides/book.adoc</include>
+    </includes>
+</sources>
+----
+
+a|
+[source,xml]
+----
+<sourceDocumentExtensions>
+    <extension>txt</extension>
+    <extension>md</extension>
+</sourceDocumentExtensions>
+----
+a|
+[source,xml]
+----
+<sources>
+    <includes>
+        <include>**/*.txt</include>
+        <include>**/*.md</include>
+    </includes>
+</sources>
+----
+
+|`-Dasciidoctor.sourceDocumentName=guides/book.adoc`
+|`-Dasciidoctor.sources.includes=guides/book.adoc`
+
+|`-Dasciidoctor.sourceDocumentExtensions=txt,md`
+|`+"-Dasciidoctor.sources.includes=**/*.txt,**/*.md"+`
+|===
+
+Note these differences with `sourceDocumentName`:
+
+* Documents must be inside `sourceDirectory`.
+* If no document matches, the goal does not fail, and it logs the message `No sources found`.
+* Internal documents are never converted, see <<Internal documents are never converted>>.
+
+==== Internal documents are never converted
+
+The plugin does not convert files that start with `pass:[_]` or `.`, or files inside directories that start with `pass:[_]` or `.`.
+This rule is not new, but in 3.x.x `sourceDocumentName` ignored it.
+In 4.x.x, the rule always applies, even if the document is in the `includes`.
+
+For example, with these documents:
+
+....
+src/docs/asciidoc
+├── _draft.adoc
+└── index.adoc
+....
+
+In 3.x.x, this configuration converts [.path]_pass:[_draft.adoc]_:
+
+[source,xml]
+----
+<sourceDocumentName>_draft.adoc</sourceDocumentName>
+----
+
+In 4.x.x, the equivalent configuration does not convert any document, and the goal logs the message `No sources found`:
+
+[source,xml]
+----
+<sources>
+    <includes>
+        <include>_draft.adoc</include>
+    </includes>
+</sources>
+----
+
+*Rename the document so that it does not start with `pass:[_]` or `.`, for example to [.path]_draft.adoc_, and use the new name in the configuration.*
+
+[source,xml]
+----
+<sources>
+    <includes>
+        <include>draft.adoc</include>
+    </includes>
+</sources>
+----
