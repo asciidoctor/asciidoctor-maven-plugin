@@ -38,22 +38,20 @@ git remote add upstream git@github.com:asciidoctor/asciidoctor-maven-plugin.git
 ### Run the tests
 
 A full and complete test run must include both Maven 3 and Maven 4.
-Run the two builds to validate each change, before you report that the change is done.
+To validate each change, run this script before you report that the change is done:
 
-- Run the builds one after the other, because they use the same `target` directories.
-- Run the commands of each build in the same shell.
+```
+scripts/run-all-tests.sh --timeout 5m
+```
+
+The script runs all the unit tests and integration tests with the two Maven versions at the same time.
+It includes the changes without a commit.
+
+- Always use the script. Do not run the Maven 3 and Maven 4 builds with individual `mvn` commands.
+- The script stops a build that takes more than 5 minutes, and reports it as `FAIL`.
+- Run the script in the background, so that the timeout of the script applies and not the timeout of the command tool.
+- The change is valid only if the script shows `PASS` for `maven-3` and `maven-4`.
+- If a build fails, read the logs and the test reports in the directory that the script shows.
+- If the cause of a failure is not clear, run `THREADS=1 scripts/run-all-tests.sh` to find if the parallel build of modules is the cause.
+- Ignore the warning that `plexus-component-metadata` is not marked as thread-safe.
 - Never use `install`.
-
-Maven 3:
-
-```
-sdk use maven 3.10.3
-mvn clean verify -Prun-its
-```
-
-Maven 4:
-
-```
-sdk use maven 4.0.0-rc-7
-mvn clean verify -Prun-its -Pmaven4
-```
