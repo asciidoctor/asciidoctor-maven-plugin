@@ -33,6 +33,7 @@ For a detailed view of what has changed, refer to the {uri-repo}/commits/main[co
   * Respect the `skip` option in the `http` and `auto-refresh` goals (#1208)
   * Do not modify the configured `resources` when resources are copied (#1211)
   * Accept `\` as separator in the `directory` of a resource in the first copy of resources, same as in `auto-refresh` (#1220)
+  * Continue to monitor the files in the `auto-refresh` and `http` goals when a conversion throws an unchecked exception (#1228)
 
 
 === Build / Infrastructure

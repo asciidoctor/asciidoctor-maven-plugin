@@ -9,17 +9,25 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.SneakyThrows;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.asciidoctor.jruby.internal.AsciidoctorCoreException;
+import org.asciidoctor.log.Severity;
 import org.asciidoctor.maven.conversion.AsciidoctorJFactory;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
+import org.asciidoctor.maven.log.FailIf;
+import org.asciidoctor.maven.log.LogHandler;
 import org.asciidoctor.maven.resources.Resource;
 import org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
@@ -290,6 +298,148 @@ class AsciidoctorRefreshMojoTest {
         consoleHolder.input("exit");
         consoleHolder.release();
         awaitTermination(mojoThread);
+    }
+
+    @ParameterizedTest
+    @MethodSource("conversionErrors")
+    void should_convert_source_again_when_conversion_error_is_corrected(String invalidContent, Class<? extends Exception> expectedException) throws IOException {
+        // given
+        final ConsoleHolder consoleHolder = ConsoleHolder.start();
+
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File sourceFile = createFileWithContent(srcDir, "sourceFile.adoc", "= Document Title\n\nThis is test, only a test.");
+
+        Thread mojoThread = runMojoAsynchronously(mojo -> {
+            mojo.backend = "html5";
+            mojo.sourceDirectory = srcDir;
+            mojo.outputDirectory = outputDir;
+            failOnErrors(mojo);
+        });
+        consoleHolder.awaitProcessingAllSources();
+
+        // when
+        FileUtils.write(sourceFile, invalidContent, UTF_8);
+
+        // then
+        consoleHolder.awaitForMessage("Could not convert document: " + sourceFile.getAbsolutePath());
+        consoleHolder.awaitForMessage(expectedException.getName());
+        consoleHolder.awaitProcessingSource();
+
+        // and when
+        FileUtils.write(sourceFile, "= Document Title\n\nThis is corrected.", UTF_8);
+
+        // then
+        consoleHolder.awaitProcessingSource();
+        assertThat(new File(outputDir, "sourceFile.html"))
+            .content().contains("This is corrected.");
+
+        // cleanup
+        consoleHolder.input("exit");
+        consoleHolder.release();
+        awaitTermination(mojoThread);
+    }
+
+    @ParameterizedTest
+    @MethodSource("conversionErrors")
+    void should_convert_all_sources_again_when_conversion_error_in_refreshOn_file_is_corrected(String invalidContent, Class<? extends Exception> expectedException) throws IOException {
+        // given
+        final ConsoleHolder consoleHolder = ConsoleHolder.start();
+
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        // sources are converted in alphabetical order, and the first error stops the conversion
+        final File validFile = createFileWithContent(srcDir, "a-validFile.adoc", "= Valid Document\n\nThis is always valid.");
+        final File sourceFile = createFileWithContent(srcDir, "sourceFile.adoc", "include::included.txt[]");
+        final File includedFile = createFileWithContent(srcDir, "included.txt", "= Document Title\n\nThis is test, only a test.");
+
+        Thread mojoThread = runMojoAsynchronously(mojo -> {
+            mojo.backend = "html5";
+            mojo.sourceDirectory = srcDir;
+            mojo.outputDirectory = outputDir;
+            mojo.refreshOn = ".*\\.txt";
+            failOnErrors(mojo);
+        });
+        consoleHolder.awaitProcessingAllSources();
+
+        // when
+        FileUtils.write(includedFile, invalidContent, UTF_8);
+
+        // then: only the document with the error fails
+        consoleHolder.awaitForMessage("Converted " + validFile.getAbsolutePath());
+        consoleHolder.awaitForMessage("Could not convert document(s)");
+        consoleHolder.awaitForMessage(expectedException.getName());
+        consoleHolder.awaitProcessingAllSources();
+
+        // and when
+        FileUtils.write(includedFile, "= Document Title\n\nThis is corrected.", UTF_8);
+
+        // then: the two documents are converted
+        consoleHolder.awaitForMessage("Converted " + validFile.getAbsolutePath());
+        consoleHolder.awaitForMessage("Converted " + sourceFile.getAbsolutePath());
+        consoleHolder.awaitProcessingAllSources();
+        assertThat(new File(outputDir, "sourceFile.html"))
+            .content().contains("This is corrected.");
+
+        // cleanup
+        consoleHolder.input("exit");
+        consoleHolder.release();
+        awaitTermination(mojoThread);
+    }
+
+    @ParameterizedTest
+    @MethodSource("conversionErrors")
+    void should_convert_source_when_error_in_first_conversion_is_corrected(String invalidContent, Class<? extends Exception> expectedException) throws IOException {
+        // given
+        final ConsoleHolder consoleHolder = ConsoleHolder.start();
+
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File sourceFile = createFileWithContent(srcDir, "sourceFile.adoc", invalidContent);
+
+        // when
+        Thread mojoThread = runMojoAsynchronously(mojo -> {
+            mojo.backend = "html5";
+            mojo.sourceDirectory = srcDir;
+            mojo.outputDirectory = outputDir;
+            failOnErrors(mojo);
+        });
+
+        // then
+        consoleHolder.awaitForMessage("Could not convert document(s)");
+        consoleHolder.awaitForMessage(expectedException.getName());
+        consoleHolder.awaitProcessingAllSources();
+
+        // and when
+        FileUtils.write(sourceFile, "= Document Title\n\nThis is corrected.", UTF_8);
+
+        // then
+        consoleHolder.awaitProcessingSource();
+        assertThat(new File(outputDir, "sourceFile.html"))
+            .content().contains("This is corrected.");
+
+        // cleanup
+        consoleHolder.input("exit");
+        consoleHolder.release();
+        awaitTermination(mojoThread);
+    }
+
+    private static Stream<Arguments> conversionErrors() {
+        return Stream.of(
+            // failIf condition: checked exception
+            Arguments.of("= Document Title\n\ninclude::missing.adoc[]", MojoExecutionException.class),
+            // the output directory does not exist: unchecked exception
+            Arguments.of("= Document Title\n:outfilesuffix: /missing.html\n\nText.", AsciidoctorCoreException.class)
+        );
+    }
+
+    @SneakyThrows
+    private static void failOnErrors(AsciidoctorRefreshMojo mojo) {
+        final FailIf failIf = new FailIf();
+        failIf.setSeverity(Severity.ERROR);
+        final LogHandler logHandler = new LogHandler();
+        logHandler.setFailIf(failIf);
+        setVariableValueInObject(mojo, "logHandler", logHandler);
     }
 
     @Test

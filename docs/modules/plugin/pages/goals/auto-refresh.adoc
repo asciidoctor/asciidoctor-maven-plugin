@@ -92,5 +92,5 @@ include::partial$process-asciidoc-mojo-parameters.adoc[]
 
 // TODO unify this with the explanation at the end of http goal setup section
 
-If a `failIf` condition is met, the errors are reported but the plugin continues running.
+If a conversion fails, for example because a `failIf` condition is met, the errors are reported but the plugin continues running.
 This applies to the initial conversion and to the conversions that follow.
