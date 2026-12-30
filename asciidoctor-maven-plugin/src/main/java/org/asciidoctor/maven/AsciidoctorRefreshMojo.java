@@ -80,7 +80,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
     private void convertAllSources(ResourcesProcessor resourcesProcessor) {
         try {
             processAllSources(resourcesProcessor);
-        } catch (MojoExecutionException e) {
+        } catch (MojoExecutionException | RuntimeException e) {
             logger.error("Could not convert document(s)", e);
         }
     }
@@ -88,7 +88,7 @@ public class AsciidoctorRefreshMojo extends AsciidoctorMojo {
     private void convertSource(File sourceFile) {
         try {
             processSources(List.of(sourceFile), EMPTY_RESOURCES_PROCESSOR);
-        } catch (MojoExecutionException e) {
+        } catch (MojoExecutionException | RuntimeException e) {
             logger.error("Could not convert document: {}", sourceFile.getAbsolutePath(), e);
         }
     }
