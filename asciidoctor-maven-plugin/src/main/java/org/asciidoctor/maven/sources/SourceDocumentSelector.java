@@ -1,12 +1,11 @@
 package org.asciidoctor.maven.sources;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.asciidoctor.maven.commons.AntPatterns;
 import org.asciidoctor.maven.commons.StringUtils;
-import org.codehaus.plexus.util.SelectorUtils;
 
 /**
  * Decides which files of the source directory are documents to convert.
@@ -33,8 +32,7 @@ public class SourceDocumentSelector {
         if (isInternal(relativePath))
             return false;
 
-        final String path = relativePath.toString().replace(File.separator, SEPARATOR);
-        return matchesAny(includes, path) && !matchesAny(excludes, path);
+        return AntPatterns.matchesAny(includes, relativePath) && !AntPatterns.matchesAny(excludes, relativePath);
     }
 
     private static boolean isInternal(Path relativePath) {
@@ -44,11 +42,6 @@ public class SourceDocumentSelector {
                 return true;
         }
         return false;
-    }
-
-    private static boolean matchesAny(List<String> patterns, String path) {
-        return patterns.stream()
-            .anyMatch(pattern -> SelectorUtils.matchPath(pattern, path, SEPARATOR, true));
     }
 
     private static List<String> normalize(List<String> patterns) {

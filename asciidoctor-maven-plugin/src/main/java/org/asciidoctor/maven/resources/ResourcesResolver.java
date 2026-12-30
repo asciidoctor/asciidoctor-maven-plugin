@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.codehaus.plexus.util.SelectorUtils;
+import org.asciidoctor.maven.commons.AntPatterns;
 
 /**
  * Resolves the resources to copy from the configured ones, without changes to the configuration.
@@ -33,7 +33,7 @@ public class ResourcesResolver {
         "*-docinfo-footer.xml"
     };
 
-    private static final String[] ASCIIDOC_PATTERNS = {"**/*.adoc", "**/*.ad", "**/*.asc", "**/*.asciidoc"};
+    private static final List<String> ASCIIDOC_PATTERNS = List.of("**/*.adoc", "**/*.ad", "**/*.asc", "**/*.asciidoc");
 
     // Files and directories beginning with underscore are ignored
     private static final String[] INTERNAL_FOLDERS_AND_FILES_PATTERNS = {
@@ -46,11 +46,9 @@ public class ResourcesResolver {
     private static final List<String> DEFAULT_EXCLUDES = Stream.of(
             Stream.of(INTERNAL_FOLDERS_AND_FILES_PATTERNS),
             Stream.of(IGNORED_FILE_NAMES).map(name -> "**/" + name),
-            Stream.of(ASCIIDOC_PATTERNS))
+            ASCIIDOC_PATTERNS.stream())
         .flatMap(patterns -> patterns)
         .collect(Collectors.toUnmodifiableList());
-
-    private static final String SEPARATOR = "/";
 
     private final ResourcesConfiguration configuration;
 
@@ -79,16 +77,7 @@ public class ResourcesResolver {
     }
 
     public static boolean isExcludedByDefault(Path relativePath) {
-        return matchesAny(DEFAULT_EXCLUDES.stream(), relativePath);
-    }
-
-    private static boolean matchesAny(Stream<String> patterns, Path relativePath) {
-        final String path = toPattern(relativePath);
-        return patterns.anyMatch(pattern -> SelectorUtils.matchPath(pattern, path, SEPARATOR, true));
-    }
-
-    private static String toPattern(Path relativePath) {
-        return relativePath.toString().replace(File.separator, SEPARATOR);
+        return AntPatterns.matchesAny(DEFAULT_EXCLUDES, relativePath);
     }
 
     private Resource applyDefaults(Resource resource) {
@@ -115,8 +104,8 @@ public class ResourcesResolver {
             .map(document -> document.toPath().toAbsolutePath().normalize())
             .filter(document -> document.startsWith(directory))
             .map(directory::relativize)
-            .filter(document -> !matchesAny(Stream.of(ASCIIDOC_PATTERNS), document))
-            .map(ResourcesResolver::toPattern)
+            .filter(document -> !AntPatterns.matchesAny(ASCIIDOC_PATTERNS, document))
+            .map(document -> document.toString().replace(File.separator, "/"))
             .collect(Collectors.toList());
     }
 

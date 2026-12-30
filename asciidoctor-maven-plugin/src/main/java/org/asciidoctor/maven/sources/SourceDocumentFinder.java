@@ -14,6 +14,7 @@ import java.util.stream.Stream;
  * Finds the documents to convert in a source directory and all its subdirectories.
  *
  * @author stdll
+ * @since 2.2.0
  */
 @Singleton
 public class SourceDocumentFinder {
