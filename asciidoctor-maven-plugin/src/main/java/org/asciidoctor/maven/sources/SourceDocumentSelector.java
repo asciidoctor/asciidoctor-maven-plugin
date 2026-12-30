@@ -37,7 +37,6 @@ public class SourceDocumentSelector {
         return matchesAny(includes, path) && !matchesAny(excludes, path);
     }
 
-    // Files and directories that start with underscore or dot
     private static boolean isInternal(Path relativePath) {
         for (Path part : relativePath) {
             final String name = part.toString();
