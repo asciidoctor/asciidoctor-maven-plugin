@@ -52,3 +52,19 @@ To run only the integration tests, without the unit tests, use:
  ./mvnw clean verify -DskipTests -Prun-its
 
 To run all tests at once just use `./mvnw clean verify -Prun-its`.
+
+To make the build faster, add `-T2` to build two modules in parallel:
+
+ ./mvnw clean verify -Prun-its -T2
+
+Maven shows a warning that `plexus-component-metadata` is not marked as thread-safe.
+If a parallel build fails, run it again without `-T2` to find if the parallel build is the cause.
+
+To run all tests with Maven 3 and Maven 4 at the same time, use:
+
+ scripts/run-all-tests.sh
+
+The script needs Java 21 or later, and https://sdkman.io[SDKMAN] with the two Maven versions that are set in `pom.xml`.
+The script shows the temporary directory that contains the logs.
+It stops a build that takes more than 5 minutes.
+To set a different limit, use the `--timeout` option.
