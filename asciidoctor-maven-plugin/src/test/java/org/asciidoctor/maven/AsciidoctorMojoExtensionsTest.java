@@ -24,6 +24,7 @@ import static java.util.Collections.singletonList;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder.excludeAll;
 import static org.asciidoctor.maven.test.TestUtils.mockAsciidoctorMojo;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -47,7 +48,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = Arrays.asList(extensionConfiguration("non.existent.Processor"));
@@ -70,7 +71,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = Arrays.asList(extensionConfiguration(FailingPreprocessor.class));
@@ -143,7 +144,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.attributes = Map.of("toc", "");
@@ -167,7 +168,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
@@ -188,7 +189,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = singletonList(extensionConfiguration(YellBlockProcessor.class, "yell"));
@@ -208,7 +209,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = singletonList(extensionConfiguration(MetaDocinfoProcessor.class, "yell"));
@@ -228,7 +229,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = singletonList(extensionConfiguration(GistBlockMacroProcessor.class, "gist"));
@@ -248,7 +249,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = singletonList(extensionConfiguration(ManpageInlineMacroProcessor.class, "man"));
@@ -268,7 +269,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = singletonList(extensionConfiguration(UriIncludeProcessor.class));
@@ -289,7 +290,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = Arrays.asList(
@@ -318,7 +319,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.extensions = Arrays.asList(
@@ -345,7 +346,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.attributes = Map.of("toc", "",
@@ -383,7 +384,7 @@ class AsciidoctorMojoExtensionsTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "processors-sample.adoc";
+        mojo.sources = sources("processors-sample.adoc");
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.attributes = Map.of("toc", null, "linkcss!", "");

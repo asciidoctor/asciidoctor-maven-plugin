@@ -24,7 +24,8 @@ The project strictly follows [Semantic Versioning](https://semver.org), applied 
 | Patch | Bug fixes that do not break the configuration of the users | Attributes not being passed to converter |
 
 - Never make a breaking change in a minor or patch version.
-- Before you remove a goal or a parameter, deprecate it in a minor version, and remove it in the next major version.
+- If possible, deprecate a goal or a parameter in a minor version before you remove it in a major version.
+  This is good to have, but it is not mandatory.
 
 ## Supported versions of the build tools
 

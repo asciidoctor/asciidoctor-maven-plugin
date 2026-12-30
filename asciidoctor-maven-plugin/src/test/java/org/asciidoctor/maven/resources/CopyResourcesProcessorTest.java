@@ -95,28 +95,14 @@ public class CopyResourcesProcessorTest {
     }
 
     @Test
-    void should_ignore_sourceDocumentName() {
-        final String sourceDocumentName = "my-file.special";
-        ResourcesConfiguration config = createConfiguration(sourceDocumentName, List.of(), null);
-
-        createFileWithContent(sourceDir, sourceDocumentName);
-
-        resourceProcessor.process(sourceDir, outputDir, config);
-
-        assertThat(outputDir.listFiles()).hasSize(0);
-    }
-
-    @Test
-    void should_ignore_sourceDocumentExtensions() {
-        final List<String> fileExtensions = Arrays.asList("ext1", "ext2", "exta", "extb");
-        ResourcesConfiguration config = createConfiguration(null, fileExtensions, null);
-
-        for (String fileExtension : fileExtensions)
-            createFileWithContent(sourceDir, "source." + fileExtension);
+    void should_ignore_only_the_converted_documents() {
+        final File document = createFileWithContent(new File(sourceDir, "guides"), "index.txt");
+        createFileWithContent(new File(sourceDir, "guides"), "notes.txt");
+        ResourcesConfiguration config = createConfiguration(List.of(document), null);
 
         resourceProcessor.process(sourceDir, outputDir, config);
 
-        assertThat(outputDir.listFiles()).hasSize(0);
+        assertThat(new File(outputDir, "guides").list()).containsExactly("notes.txt");
     }
 
     @Test
@@ -184,7 +170,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.txt")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.ignore");
@@ -210,7 +196,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.txt", "**/*.doc")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -246,7 +232,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .includes("**/*.img")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource1, resource2));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource1, resource2));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -278,7 +264,7 @@ public class CopyResourcesProcessorTest {
                     .directory(sourceDir.getAbsolutePath())
                     .excludes("**/*.img")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.img");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
@@ -307,7 +293,7 @@ public class CopyResourcesProcessorTest {
                     .targetPath(targetPath)
                     .excludes("**/*.img")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -342,7 +328,7 @@ public class CopyResourcesProcessorTest {
                     .targetPath(targetPath)
                     .excludes("**/*.img")
                     .build();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), Arrays.asList(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), Arrays.asList(resource));
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -375,7 +361,7 @@ public class CopyResourcesProcessorTest {
             Resource resource = new ResourceBuilder()
                     .directory(directory)
                     .build();
-            ResourcesConfiguration configuration = new ResourcesConfiguration(sourceDir, null, List.of(), List.of(resource));
+            ResourcesConfiguration configuration = new ResourcesConfiguration(sourceDir, List.of(), List.of(resource));
             createFileWithContent(new File(sourceDir, "src/images"), "image.jpg");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
@@ -386,7 +372,7 @@ public class CopyResourcesProcessorTest {
         @Test
         void should_not_copy_any_resource() {
             List<Resource> resources = ResourceBuilder.excludeAll();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), resources);
+            ResourcesConfiguration configuration = createConfiguration(List.of(), resources);
 
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.txt");
             createFileWithContent(new File(sourceDir, "sub_1"), "image-1.doc");
@@ -416,7 +402,7 @@ public class CopyResourcesProcessorTest {
                     .excludes("**/*.img")
                     .build();
             List<Resource> resources = new ArrayList<>(List.of(resource));
-            ResourcesConfiguration configuration = createConfiguration(null, List.of("ext1"), resources);
+            ResourcesConfiguration configuration = createConfiguration(List.of(new File(sourceDir, "file.ext1")), resources);
             createFileWithContent(sourceDir, "file.txt");
             createFileWithContent(sourceDir, "file.ext1");
 
@@ -435,7 +421,7 @@ public class CopyResourcesProcessorTest {
         @Test
         void should_not_modify_empty_resources() {
             List<Resource> resources = new ArrayList<>();
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), resources);
+            ResourcesConfiguration configuration = createConfiguration(List.of(), resources);
             createFileWithContent(sourceDir, "image.jpg");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
@@ -452,7 +438,7 @@ public class CopyResourcesProcessorTest {
             resource.setDirectory(sourceDir.getAbsolutePath());
             resource.setIncludes(List.of("**/*.txt"));
             resource.setExcludes(List.of("**/*.img"));
-            ResourcesConfiguration configuration = createConfiguration(null, List.of(), List.of(resource));
+            ResourcesConfiguration configuration = createConfiguration(List.of(), List.of(resource));
             createFileWithContent(sourceDir, "file.txt");
 
             resourceProcessor.process(sourceDir, outputDir, configuration);
@@ -462,10 +448,10 @@ public class CopyResourcesProcessorTest {
     }
 
     private static ResourcesConfiguration createConfiguration() {
-        return createConfiguration(null, List.of(), null);
+        return createConfiguration(List.of(), null);
     }
 
-    private static ResourcesConfiguration createConfiguration(String sourceDocumentName, List<String> sourceDocumentExtensions, List<Resource> resources) {
-        return new ResourcesConfiguration(new File("."), sourceDocumentName, sourceDocumentExtensions, resources);
+    private static ResourcesConfiguration createConfiguration(List<File> sourceDocuments, List<Resource> resources) {
+        return new ResourcesConfiguration(new File("."), sourceDocuments, resources);
     }
 }

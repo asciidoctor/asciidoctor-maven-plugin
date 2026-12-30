@@ -5,7 +5,6 @@ import java.util.List;
 
 public record ResourcesConfiguration(
     File projectDirectory,
-    String sourceDocumentName,
-    List<String> sourceDocumentExtensions,
+    List<File> sourceDocuments,
     List<Resource> resources) {
 }

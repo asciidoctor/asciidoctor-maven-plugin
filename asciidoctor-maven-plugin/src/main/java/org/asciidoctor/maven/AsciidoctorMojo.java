@@ -3,7 +3,6 @@ package org.asciidoctor.maven;
 import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,6 +39,8 @@ import org.asciidoctor.maven.resources.ResourcesConfiguration;
 import org.asciidoctor.maven.resources.ResourcesProcessor;
 import org.asciidoctor.maven.sources.SourceDirectoryFinder;
 import org.asciidoctor.maven.sources.SourceDocumentFinder;
+import org.asciidoctor.maven.sources.SourceDocumentSelector;
+import org.asciidoctor.maven.sources.Sources;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -112,11 +113,16 @@ public class AsciidoctorMojo extends AbstractMojo {
     @Parameter(property = AsciidoctorMaven.PREFIX + "templateCache", defaultValue = "true")
     protected boolean templateCache;
 
-    @Parameter(property = AsciidoctorMaven.PREFIX + "sourceDocumentName")
-    protected String sourceDocumentName;
+    @Parameter
+    protected Sources sources = new Sources();
 
-    @Parameter(property = AsciidoctorMaven.PREFIX + "sourceDocumentExtensions")
-    protected List<String> sourceDocumentExtensions = new ArrayList<>();
+    // Only for the command line, in the POM use 'sources'
+    @Parameter(property = AsciidoctorMaven.PREFIX + "sources.includes")
+    protected List<String> sourcesIncludes = new ArrayList<>();
+
+    // Only for the command line, in the POM use 'sources'
+    @Parameter(property = AsciidoctorMaven.PREFIX + "sources.excludes")
+    protected List<String> sourcesExcludes = new ArrayList<>();
 
     @Parameter(property = AsciidoctorMaven.PREFIX + "sourcemap", defaultValue = "false")
     protected boolean sourcemap;
@@ -247,7 +253,7 @@ public class AsciidoctorMojo extends AbstractMojo {
 
             // Copy output resources
             final File sourceDir = sourceDirectoryCandidate.get();
-            resourcesProcessor.process(sourceDir, outputDirectory, createResourcesConfiguration());
+            resourcesProcessor.process(sourceDir, outputDirectory, createResourcesConfiguration(sourceFiles));
 
             // register LogHandler to capture asciidoctor messages
             final MemoryLogHandler memoryLogHandler = new MemoryLogHandler(logHandler.getOutputToConsole(),
@@ -301,8 +307,15 @@ public class AsciidoctorMojo extends AbstractMojo {
             project.getProperties());
     }
 
-    ResourcesConfiguration createResourcesConfiguration() {
-        return new ResourcesConfiguration(projectDirectory, sourceDocumentName, sourceDocumentExtensions, resources);
+    ResourcesConfiguration createResourcesConfiguration(List<File> sourceDocuments) {
+        return new ResourcesConfiguration(projectDirectory, sourceDocuments, resources);
+    }
+
+    SourceDocumentSelector createSourceDocumentSelector() {
+        // same as other options, the command line does not replace the values in the POM
+        return new SourceDocumentSelector(
+            sources.getIncludes().isEmpty() ? sourcesIncludes : sources.getIncludes(),
+            sources.getExcludes().isEmpty() ? sourcesExcludes : sources.getExcludes());
     }
 
     private void processLogRecords(File sourceDir, MemoryLogHandler memoryLogHandler) throws MojoExecutionException {
@@ -390,13 +403,7 @@ public class AsciidoctorMojo extends AbstractMojo {
     }
 
     protected List<File> findSourceFiles(File sourceDirectory) {
-        if (sourceDocumentName != null)
-            return List.of(new File(sourceDirectory, sourceDocumentName));
-
-        final Path sourceDirectoryPath = sourceDirectory.toPath();
-        return sourceDocumentExtensions.isEmpty() ?
-            finder.find(sourceDirectoryPath) :
-            finder.find(sourceDirectoryPath, sourceDocumentExtensions);
+        return finder.find(sourceDirectory.toPath(), createSourceDocumentSelector());
     }
 
     private void convertFile(Asciidoctor asciidoctor, Options options, File f, File sourceDir, MemoryLogHandler memoryLogHandler, boolean processLogRecords) throws MojoExecutionException {

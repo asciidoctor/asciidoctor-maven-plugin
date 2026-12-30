@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import java.util.stream.Collectors;
 
 import lombok.SneakyThrows;
@@ -23,18 +24,24 @@ import org.asciidoctor.maven.conversion.AttributesConfiguration;
 import org.asciidoctor.maven.conversion.OptionsConfiguration;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
+import org.asciidoctor.maven.sources.Sources;
 import org.asciidoctor.maven.test.TestUtils;
 import org.asciidoctor.maven.test.processors.RequireCheckerTreeprocessor;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static java.nio.file.Files.writeString;
 import static java.util.Collections.singletonList;
 import static org.asciidoctor.maven.AsciidoctorAsserter.assertThat;
+import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
 import static org.asciidoctor.maven.test.TestUtils.ResourceBuilder.excludeAll;
 import static org.asciidoctor.maven.test.TestUtils.assertEqualsStructure;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
 
 
@@ -55,7 +62,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "main-document.adoc";
+        mojo.sources = sources("main-document.adoc");
         mojo.outputDirectory = outputDir;
         mojo.skip = true;
         mojo.execute();
@@ -125,7 +132,7 @@ class AsciidoctorMojoTest {
         mojo.backend = "docbook";
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.execute();
 
         // then
@@ -145,7 +152,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
         mojo.execute();
@@ -169,7 +176,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
         mojo.attributes = Map.of("toc", "",
@@ -199,7 +206,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
         mojo.templateDirs = Arrays.asList(
@@ -226,7 +233,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
         mojo.templateDirs = Arrays.asList(
@@ -252,7 +259,7 @@ class AsciidoctorMojoTest {
         mojo.attributes = Map.of("icons", "font");
         mojo.embedAssets = true;
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample-embedded.adoc";
+        mojo.sources = sources("sample-embedded.adoc");
         mojo.outputDirectory = outputDir;
         mojo.outputFile = new File("custom_output_file.html");
         mojo.execute();
@@ -294,7 +301,7 @@ class AsciidoctorMojoTest {
         mojo.attributes = Map.of("icons", "font");
         mojo.embedAssets = true;
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample-embedded.adoc";
+        mojo.sources = sources("sample-embedded.adoc");
         mojo.outputDirectory = outputDir;
         mojo.outputFile = outputFile;
         mojo.resources = excludeAll();
@@ -329,7 +336,7 @@ class AsciidoctorMojoTest {
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
-        mojo.sourceDocumentExtensions = Arrays.asList("foo", "bar");
+        mojo.sources = sources("**/*.foo", "**/*.bar");
         mojo.execute();
 
         // then
@@ -351,7 +358,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         // IMPORTANT Maven can only assign string values or null, so we have to emulate the value precisely in the test!
@@ -374,7 +381,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         // IMPORTANT Maven can only assign string values or null, so we have to emulate the value precisely in the test!
@@ -397,7 +404,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         // IMPORTANT Maven can only assign string values or null, so we have to emulate the value precisely in the test!
@@ -686,6 +693,51 @@ class AsciidoctorMojoTest {
                 });
     }
 
+    @ParameterizedTest
+    @MethodSource("sourcesConfigurations")
+    void should_convert_selected_sources(List<String> includes, List<String> excludes,
+                                         List<String> commandLineIncludes, List<String> commandLineExcludes,
+                                         List<String> expected) throws MojoFailureException, MojoExecutionException {
+        // given
+        File srcDir = newOutputTestDirectory("sources");
+        File outputDir = newOutputTestDirectory("sources");
+        for (String name : List.of("a.adoc", "b.adoc", "c.txt"))
+            createFileWithContent(srcDir, name, "= Document Title");
+        Sources sources = new Sources();
+        sources.setIncludes(includes);
+        sources.setExcludes(excludes);
+
+        // when
+        AsciidoctorMojo mojo = mockAsciidoctorMojo();
+        mojo.backend = "html5";
+        mojo.sourceDirectory = srcDir;
+        mojo.outputDirectory = outputDir;
+        mojo.resources = excludeAll();
+        mojo.sources = sources;
+        mojo.sourcesIncludes = commandLineIncludes;
+        mojo.sourcesExcludes = commandLineExcludes;
+        mojo.execute();
+
+        // then
+        Assertions.assertThat(outputDir.list()).containsExactlyInAnyOrderElementsOf(expected);
+    }
+
+    private static Stream<Arguments> sourcesConfigurations() {
+        final List<String> none = List.of();
+        return Stream.of(
+            Arguments.of(none, none, none, none, List.of("a.html", "b.html")),
+            // only the command line
+            Arguments.of(none, none, List.of("c.txt"), none, List.of("c.html")),
+            Arguments.of(none, none, none, List.of("a.*"), List.of("b.html")),
+            // one list in the POM, and the other one in the command line
+            Arguments.of(List.of("*"), none, none, List.of("a.*"), List.of("b.html", "c.html")),
+            Arguments.of(none, List.of("a.*"), List.of("*"), none, List.of("b.html", "c.html")),
+            // the same list in both
+            Arguments.of(List.of("a.*"), none, List.of("b.*"), none, List.of("a.html")),
+            Arguments.of(none, List.of("a.*"), none, List.of("b.*"), List.of("b.html"))
+        );
+    }
+
     @Test
     void should_not_copy_custom_source_documents_when_custom_extensions_are_set() throws MojoFailureException, MojoExecutionException {
         // given
@@ -695,7 +747,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
         mojo.sourceDirectory = new File(DEFAULT_SOURCE_DIRECTORY);
-        mojo.sourceDocumentExtensions = singletonList("ext");
+        mojo.sources = sources("**/*.ext");
         mojo.resources = singletonList(new ResourceBuilder()
                 .directory(DEFAULT_SOURCE_DIRECTORY)
                 .includes("**/*.adoc")
@@ -741,7 +793,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "README.adoc";
+        mojo.sources = sources("README.adoc");
         mojo.sourceDirectory = new File("..");
         mojo.resources = excludeAll();
         mojo.outputDirectory = outputDir;
@@ -763,7 +815,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.sourceDirectory = new File(DEFAULT_SOURCE_DIRECTORY);
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "attribute-missing.adoc";
+        mojo.sources = sources("attribute-missing.adoc");
         // excludes all, nothing at all is copied
         mojo.resources = singletonList(new ResourceBuilder()
                 .directory(DEFAULT_SOURCE_DIRECTORY)
@@ -789,7 +841,7 @@ class AsciidoctorMojoTest {
         mojo.requires = singletonList("time");
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.outputDirectory = outputDir;
         ExtensionConfiguration extension = new ExtensionConfiguration();
         extension.setClassName(RequireCheckerTreeprocessor.class.getCanonicalName());
@@ -810,7 +862,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
-        mojo.sourceDocumentName = "sample-embedded.adoc";
+        mojo.sources = sources("sample-embedded.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.attributes = Map.of("icons", "font");
@@ -836,7 +888,7 @@ class AsciidoctorMojoTest {
         // when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "main.adoc";
+        mojo.sources = sources("main.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.doctype = "book";
@@ -860,7 +912,7 @@ class AsciidoctorMojoTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = "imageDir.adoc";
+        mojo.sources = sources("imageDir.adoc");
         mojo.outputDirectory = outputDir;
         mojo.attributes = Map.of("imagesdir", "custom-images-dir");
         mojo.execute();
@@ -879,7 +931,7 @@ class AsciidoctorMojoTest {
         //  when
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "attributes-example.adoc";
+        mojo.sources = sources("attributes-example.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.attributes = Map.of(
@@ -904,7 +956,7 @@ class AsciidoctorMojoTest {
 
         AsciidoctorMojo mojo = mockAsciidoctorMojo(Map.of("project.property.attribute", "project property configuration"));
         mojo.backend = "html5";
-        mojo.sourceDocumentName = "attributes-example.adoc";
+        mojo.sources = sources("attributes-example.adoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.resources = excludeAll();
@@ -924,7 +976,7 @@ class AsciidoctorMojoTest {
         // when: set toc and sourceHighlighter as XML configuration and command line attributes
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
-        mojo.sourceDocumentName = "sample.asciidoc";
+        mojo.sources = sources("sample.asciidoc");
         mojo.sourceDirectory = srcDir;
         mojo.outputDirectory = outputDir;
         mojo.attributes = Map.of(

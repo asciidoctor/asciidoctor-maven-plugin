@@ -87,8 +87,7 @@ TIP: 本文档是 link:README.adoc[README] 的翻译版。如果发现有什么�
 asciidoctor-maven-plugin 有很多配置选项，这些配置在 Asciidoctor 也是可用的：
 
 sourceDirectory:: 默认指向 `${basedir}/src/main/asciidoc`
-sourceDocumentName:: an override to process a single source file; 默认指向 `${sourceDirectory}` 中的所有文件
-sourceDocumentExtensions:: （在 v1.5.3 及其以下版本中被命名为 `extensions`) 一系列需要渲染的不标准的文件扩展名。目前，ad、adoc 和 asciidoc 默认就会被渲染。
+sources:: 使用 Ant 风格的模式（`includes` 和 `excludes`）选择需要渲染的文件，相对于 `${sourceDirectory}`。默认渲染所有扩展名为 ad、adoc、asc 和 asciidoc 的文件。
 outputDirectory:: 默认指向 `${project.build.directory}/generated-docs`
 baseDir:: （不是 Maven 的 basedir）设置资源（例如被包含的文件）的根目录，默认指向 `${sourceDirectory}`。
 skip:: 跳过生成则设置为 `true`， 默认`false`。

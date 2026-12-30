@@ -1,12 +1,13 @@
 package org.asciidoctor.maven.resources;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
+import org.codehaus.plexus.util.SelectorUtils;
 
 /**
  * Resolves the resources to copy from the configured ones, without changes to the configuration.
@@ -17,7 +18,7 @@ import static org.asciidoctor.maven.commons.StringUtils.isNotBlank;
 public class ResourcesResolver {
 
     // docinfo snippets should not be copied
-    public static final String[] IGNORED_FILE_NAMES = {
+    static final String[] IGNORED_FILE_NAMES = {
         "docinfo.html",
         "docinfo-header.html",
         "docinfo-footer.html",
@@ -49,6 +50,8 @@ public class ResourcesResolver {
         .flatMap(patterns -> patterns)
         .collect(Collectors.toUnmodifiableList());
 
+    private static final String SEPARATOR = "/";
+
     private final ResourcesConfiguration configuration;
 
     public ResourcesResolver(ResourcesConfiguration configuration) {
@@ -58,7 +61,7 @@ public class ResourcesResolver {
     /**
      * Provides the resources to copy to the output directory.
      * If no resources are configured, everything in the source directory is copied.
-     * AsciiDoc documents, docinfo files, and internal files and folders are excluded by default.
+     * Documents to convert, AsciiDoc documents, docinfo files, and internal files and folders are excluded by default.
      * To copy some of these files, set the default exclude pattern as an include, for example <code>**&#47;*.adoc</code>.
      *
      * @param sourceDirectory Directory to use when no resources are configured.
@@ -75,20 +78,46 @@ public class ResourcesResolver {
             .collect(Collectors.toList());
     }
 
+    public static boolean isExcludedByDefault(Path relativePath) {
+        return matchesAny(DEFAULT_EXCLUDES.stream(), relativePath);
+    }
+
+    private static boolean matchesAny(Stream<String> patterns, Path relativePath) {
+        final String path = toPattern(relativePath);
+        return patterns.anyMatch(pattern -> SelectorUtils.matchPath(pattern, path, SEPARATOR, true));
+    }
+
+    private static String toPattern(Path relativePath) {
+        return relativePath.toString().replace(File.separator, SEPARATOR);
+    }
+
     private Resource applyDefaults(Resource resource) {
+        final String directory = absoluteDirectory(resource.getDirectory());
         final List<String> excludes = new ArrayList<>(resource.getExcludes());
-        configuration.sourceDocumentExtensions().forEach(extension -> excludes.add("**/*." + extension));
+        excludes.addAll(convertedDocuments(directory));
         // in case someone wants to include some of the default excluded files (e.g. AsciiDoc sources)
         DEFAULT_EXCLUDES.stream()
             .filter(pattern -> !resource.getIncludes().contains(pattern))
             .forEach(excludes::add);
 
         final Resource copy = new Resource();
-        copy.setDirectory(absoluteDirectory(resource.getDirectory()));
+        copy.setDirectory(directory);
         copy.setTargetPath(resource.getTargetPath());
         copy.setIncludes(new ArrayList<>(resource.getIncludes()));
         copy.setExcludes(excludes);
         return copy;
+    }
+
+    // The default excludes already contain the documents with AsciiDoc extensions, and users can include them explicitly
+    private List<String> convertedDocuments(String resourceDirectory) {
+        final Path directory = Path.of(resourceDirectory).normalize();
+        return configuration.sourceDocuments().stream()
+            .map(document -> document.toPath().toAbsolutePath().normalize())
+            .filter(document -> document.startsWith(directory))
+            .map(directory::relativize)
+            .filter(document -> !matchesAny(Stream.of(ASCIIDOC_PATTERNS), document))
+            .map(ResourcesResolver::toPattern)
+            .collect(Collectors.toList());
     }
 
     private String absoluteDirectory(String configuredDirectory) {
@@ -101,9 +130,6 @@ public class ResourcesResolver {
     private Resource sourceDirectoryResource(File sourceDirectory) {
         final Resource resource = new Resource();
         resource.setDirectory(sourceDirectory.getAbsolutePath());
-        if (isNotBlank(configuration.sourceDocumentName())) {
-            resource.getExcludes().add(configuration.sourceDocumentName());
-        }
         return resource;
     }
 }

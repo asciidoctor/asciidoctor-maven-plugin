@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import static org.asciidoctor.log.Severity.*;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.test.TestUtils.mockAsciidoctorMojo;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -38,7 +39,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.execute();
@@ -61,7 +62,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo();
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.execute();
@@ -101,7 +102,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.execute();
@@ -143,7 +144,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.attributes = Map.of("toc", null);
@@ -183,7 +184,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.enableVerbose = true;
@@ -218,7 +219,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         Throwable throwable = catchThrowable(mojo::execute);
@@ -242,7 +243,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         Throwable throwable = catchThrowable(mojo::execute);
@@ -268,7 +269,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.execute();
@@ -295,7 +296,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         Throwable throwable = catchThrowable(mojo::execute);
@@ -340,7 +341,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         Throwable throwable = catchThrowable(mojo::execute);
@@ -375,7 +376,7 @@ class AsciidoctorMojoLogHandlerTest {
         AsciidoctorMojo mojo = mockAsciidoctorMojo(logHandler);
         mojo.backend = "html";
         mojo.sourceDirectory = srcDir;
-        mojo.sourceDocumentName = sourceDocument;
+        mojo.sources = sources(sourceDocument);
         mojo.outputDirectory = outputDir;
         mojo.standalone = true;
         mojo.execute();

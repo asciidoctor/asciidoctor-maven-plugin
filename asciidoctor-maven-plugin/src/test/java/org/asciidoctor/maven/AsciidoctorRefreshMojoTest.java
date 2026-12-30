@@ -18,6 +18,7 @@ import org.asciidoctor.maven.conversion.AsciidoctorJFactory;
 import org.asciidoctor.maven.extensions.ExtensionConfiguration;
 import org.asciidoctor.maven.io.ConsoleHolder;
 import org.asciidoctor.maven.resources.Resource;
+import org.asciidoctor.maven.sources.Sources;
 import org.asciidoctor.maven.test.TestUtils.ResourceBuilder;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,7 @@ import static org.asciidoctor.maven.io.TestFilesHelper.createFileWithContent;
 import static org.asciidoctor.maven.io.TestFilesHelper.newOutputTestDirectory;
 import static org.asciidoctor.maven.sources.SourceDirectoryFinder.DEFAULT_SOURCE_DIR;
 import static org.asciidoctor.maven.test.TestUtils.newFakeRefreshMojo;
+import static org.asciidoctor.maven.test.TestUtils.sources;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.codehaus.plexus.util.ReflectionUtils.setVariableValueInObject;
 import static org.mockito.Mockito.when;
@@ -127,7 +129,7 @@ class AsciidoctorRefreshMojoTest {
     }
 
     @Test
-    void should_only_auto_convert_file_with_custom_sourceDocumentName_when_source_is_updated() throws IOException {
+    void should_only_auto_convert_included_file_when_source_is_updated() throws IOException {
         // given
         final ConsoleHolder consoleHolder = ConsoleHolder.start();
 
@@ -145,7 +147,7 @@ class AsciidoctorRefreshMojoTest {
             mojo.backend = "html5";
             mojo.sourceDirectory = srcDir;
             mojo.outputDirectory = outputDir;
-            mojo.sourceDocumentName = sourceFile.getName();
+            mojo.sources = sources(sourceFile.getName());
         });
 
         // then
@@ -175,6 +177,44 @@ class AsciidoctorRefreshMojoTest {
     }
 
     @Test
+    void should_auto_convert_included_file_in_subdirectory_but_not_excluded_or_internal_files() throws IOException {
+        // given
+        final ConsoleHolder consoleHolder = ConsoleHolder.start();
+
+        final File srcDir = newOutputTestDirectory(TEST_DIR);
+        final File outputDir = newOutputTestDirectory(TEST_DIR);
+        final File sourceFile = createFileWithContent(new File(srcDir, "guides"), "book.adoc", "= Book\n\nOriginal");
+        final File excludedFile = createFileWithContent(new File(srcDir, "guides"), "chapter.adoc", "= Chapter\n\nOriginal");
+        final File internalFile = createFileWithContent(new File(srcDir, "guides/_parts"), "part.adoc", "= Part\n\nOriginal");
+
+        final Sources sources = sources("guides/**/*.adoc");
+        sources.setExcludes(List.of("**/chapter.adoc"));
+
+        // when
+        Thread mojoThread = runMojoAsynchronously(mojo -> {
+            mojo.backend = "html5";
+            mojo.sourceDirectory = srcDir;
+            mojo.outputDirectory = outputDir;
+            mojo.sources = sources;
+        });
+        consoleHolder.awaitProcessingAllSources();
+        assertThat(outputDir.list()).containsExactly("book.html");
+
+        // and when: the source that must be converted is the last one to change
+        FileUtils.write(excludedFile, "= Chapter\n\nThis is updated", UTF_8);
+        FileUtils.write(internalFile, "= Part\n\nThis is updated", UTF_8);
+        FileUtils.write(sourceFile, "= Book\n\nThis is updated", UTF_8);
+
+        // then
+        consoleHolder.awaitProcessingSource();
+        consoleHolder.input("exit");
+        consoleHolder.release();
+        awaitTermination(mojoThread);
+        assertThat(FileUtils.readFileToString(new File(outputDir, "book.html"), UTF_8)).contains("This is updated");
+        assertThat(outputDir.list()).containsExactly("book.html");
+    }
+
+    @Test
     void should_auto_convert_file_with_custom_file_extension_when_source_is_updated() throws IOException {
         // given
         final ConsoleHolder consoleHolder = ConsoleHolder.start();
@@ -192,7 +232,7 @@ class AsciidoctorRefreshMojoTest {
             mojo.backend = "html5";
             mojo.sourceDirectory = srcDir;
             mojo.outputDirectory = outputDir;
-            mojo.sourceDocumentExtensions = Arrays.asList(customFileExtension);
+            mojo.sources = sources("**/*." + customFileExtension);
         });
 
         // then
@@ -665,7 +705,7 @@ class AsciidoctorRefreshMojoTest {
             mojo.backend = "html5";
             mojo.sourceDirectory = srcDir;
             mojo.outputDirectory = outputDir;
-            mojo.sourceDocumentExtensions = Arrays.asList("jpg");
+            mojo.sources = sources("**/*.jpg");
         });
 
         // then: default source extensions and custom extensions are not copied as resources
@@ -704,7 +744,7 @@ class AsciidoctorRefreshMojoTest {
     }
 
     @Test
-    void should_ignore_resource_file_when_matches_custom_source_sourceDocumentName() throws IOException {
+    void should_ignore_resource_file_when_it_is_an_included_source() throws IOException {
         // given
         final ConsoleHolder consoleHolder = ConsoleHolder.start();
 
@@ -725,7 +765,7 @@ class AsciidoctorRefreshMojoTest {
             mojo.backend = "html5";
             mojo.sourceDirectory = srcDir;
             mojo.outputDirectory = outputDir;
-            mojo.sourceDocumentName = "fakeImage.jpg";
+            mojo.sources = sources("fakeImage.jpg");
         });
 
         // then: default source extensions and custom extensions are not copied as resources
